@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Topical Cluster &amp; Authority Planner</title>
 <style>
 :root{--bg:#0b1220;--card:#121c30;--card2:#16233c;--line:#24365a;--txt:#e8eef9;--mut:#93a5c4;--acc:#3b82f6;--acc2:#22c55e;--warn:#f59e0b;--bad:#ef4444}
@@ -40,7 +43,7 @@ a{color:#7db3ff;word-break:break-all}
 </head>
 <body>
 <div class="wrap">
-<h1>Topical Cluster &amp; Authority Planner</h1>
+<h1>Topical Cluster &amp; Authority Planner <span style="font-size:13px;color:#22c55e">v10 · 24 Dec 2026</span></h1>
 <p class="sub">Keyword + location do, tool LIVE data fetch karta hai: Google Autocomplete se real searched keywords, Bing SERP se competitors, phir machine-learning clustering (TF-IDF + cosine similarity) se topical map: pillar, service, industry, area aur supporting pages. Fetch me 10-30 second lagte hain, progress neeche live dikhta hai. Ye page noindex hai.</p>
 
 <div class="card">
@@ -326,7 +329,7 @@ async function generate(){
     const secs=Math.round((Date.now()-t0)/1000);
     lastPlan={keyword:kw,location:loc,country,site,queriesRun,keywords:items.length,fetchedKw,clusters:clusters.length,competitors:comps,pages,areaPlans,areas,paa:[...new Set(paa)].slice(0,15),generated:new Date().toISOString(),seconds:secs};
     render(lastPlan,clusters,core,loc);
-    logLine("Ho gaya: "+secs+" second me "+fetchedKw+" live suggestions, "+items.length+" total keywords, "+clusters.length+" clusters, "+pages.length+" pages.");
+    logLine("Data fetched at: "+new Date().toLocaleString()+" | Ho gaya: "+secs+" second me "+fetchedKw+" live suggestions, "+items.length+" total keywords, "+clusters.length+" clusters, "+pages.length+" pages.");
     $("status").innerHTML='<span class="ok">Plan tayyar hai, '+secs+' second lage.</span> '+(key?queriesRun+" Google SERP queries chali.":"Free live data use hua, koi credit nahi laga.");
   }catch(e){
     $("status").innerHTML='<span class="err">Error: '+esc(e.message)+'</span>';

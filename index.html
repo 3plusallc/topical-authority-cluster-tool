@@ -50,7 +50,7 @@ a{color:#7db3ff;word-break:break-all}
 <div><label>Country</label><select id="country"><option value="us">United States</option><option value="gb">United Kingdom</option><option value="au">Australia</option><option value="nz">New Zealand</option><option value="ca">Canada</option><option value="ie">Ireland</option><option value="ae">UAE / Dubai</option><option value="sa">Saudi Arabia</option><option value="qa">Qatar</option><option value="za">South Africa</option><option value="pk">Pakistan</option></select></div>
 <div><label>Your website (optional)</label><input id="site" placeholder="e.g. denverlocalseoservice.com"></div>
 <div><label>Depth (SERP queries / credits)</label><select id="depth"><option value="6">Light: 6 queries</option><option value="12" selected>Standard: 12 queries</option><option value="20">Deep: 20 queries</option></select></div>
-<div><label>Serper API key (optional, Google SERP ke liye)</label><input id="key" type="password" placeholder="Khali rakho to free live fetch chalega"></div>
+<div><label>Data source</label><input value="Free live fetch: Google Autocomplete + Bing SERP, koi API key nahi" readonly></div>
 </div>
 <div class="grid" style="margin-top:12px">
 <div><label>Areas / nearby towns (comma separated, optional)</label><textarea id="areas" placeholder="Aurora, Lakewood, Arvada, Boulder, Littleton"></textarea></div>
@@ -60,7 +60,7 @@ a{color:#7db3ff;word-break:break-all}
 <button id="run">Fetch Live Data + Generate Plan</button>
 <span id="status" class="note"></span></div><div id="log" class="tree hidden" style="margin-top:12px;max-height:220px;overflow:auto"></div><div class="row" style="display:none">
 </div>
-<p class="note" style="margin-top:10px">Free mode me Google Autocomplete aur Bing se live data aata hai, koi key nahi chahiye. Serper key dalo to Google SERP data bhi add ho jata hai, 1 query = 1 credit, key sirf tumhare browser me save hoti hai. Search volume free data se exact nahi milti, tool volume invent nahi karta.</p>
+<p class="note" style="margin-top:10px">Koi API key nahi hai. Tool Google Autocomplete aur Bing SERP se live data fetch karta hai, phir browser ke andar machine learning model (semantic embeddings) se keywords ko meaning ke hisab se cluster karta hai, jese paid tools karte hain. Volume aur difficulty estimate hai, exact nahi, tool saaf label kare ga.</p>
 </div>
 
 <div id="out" class="hidden">
@@ -70,7 +70,7 @@ a{color:#7db3ff;word-break:break-all}
 <div class="row"><button class="sec" id="copyTree">Copy map</button><button class="sec" id="csv">Download CSV (Google Sheet import)</button><button class="sec" id="sheetCopy">Copy for Google Sheet (paste)</button><button class="sec" id="sheetOpen">Copy + Open new Google Sheet</button><button class="sec" id="json">Download JSON</button></div>
 <p class="note">Google Sheet ke liye: CSV download kar ke Sheet me File, Import se lagao, ya "Copy for Google Sheet" dabao aur Sheet ke pehle cell me paste kar do, sara plan columns me khud bant jaye ga.</p></div>
 <div class="card"><h2>Clusters</h2><div id="clusters"></div></div>
-<div class="card"><h2>Page Plan (priority order)</h2><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Page / main keyword</th><th>Type</th><th>Supporting keywords</th><th>Intent</th><th>Priority</th><th>Internal link from</th></tr></thead><tbody id="pages"></tbody></table></div></div>
+<div class="card"><h2>Page Plan (priority order)</h2><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Page / main keyword</th><th>Type</th><th>Supporting keywords</th><th>Intent</th><th>Est. difficulty</th><th>Est. volume band</th><th>Priority</th><th>Internal link from</th></tr></thead><tbody id="pages"></tbody></table></div></div>
 <div class="card"><h2>Internal Linking Rules</h2><p class="note" id="links"></p></div>
 </div>
 </div>
@@ -80,7 +80,7 @@ const $=id=>document.getElementById(id);
 const STOP=new Set("the a an and or of for in on to with near me best top how what is are do does can i you your my our we it this that from at by be will should".split(" "));
 const DEFAULT_INDS=["dentists","lawyers","plumbers","electricians","restaurants","real estate agents","roofers","hvac companies","cleaning companies","gyms","salons","auto repair shops","chiropractors","accountants","home builders"];
 let lastPlan=null;
-$("key").value=localStorage.getItem("serperKey")||"";
+
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function title(s){return s.replace(/\b\w/g,c=>c.toUpperCase())}
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
@@ -124,6 +124,30 @@ function clusterKeywords(items){
   });
   return clusters;
 }
+
+async function semanticClusters(items){
+  try{
+    logLine("Machine learning model load ho raha hai (semantic embeddings, pehli dafa thora time lage ga)...");
+    const {pipeline}=await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");
+    const extractor=await pipeline("feature-extraction","Xenova/all-MiniLM-L6-v2");
+    const texts=items.map(i=>i.kw);
+    const out=await extractor(texts,{pooling:"mean",normalize:true});
+    const dims=out.dims[1],data=out.data;
+    const vec=i=>Array.from(data.slice(i*dims,(i+1)*dims));
+    const vecs=texts.map((_,i)=>vec(i));
+    const cos=(a,b)=>a.reduce((s,x,j)=>s+x*b[j],0);
+    const used=new Array(items.length).fill(false),clusters=[];
+    const order=items.map((_,i)=>i).sort((a,b)=>items[b].serp-items[a].serp);
+    order.forEach(i=>{if(used[i])return;used[i]=true;const g=[i];
+      order.forEach(j=>{if(!used[j]&&cos(vecs[i],vecs[j])>=0.55){used[j]=true;g.push(j)}});
+      clusters.push(g.map(x=>items[x]))});
+    logLine("ML semantic clustering ho gayi: "+clusters.length+" clusters meaning ke hisab se bane.");
+    return clusters;
+  }catch(e){
+    logLine("ML model load nahi hua ("+e.message+"), TF-IDF clustering use ho rahi hai.");
+    return clusterKeywords(items);
+  }
+}
 function pageType(kw,loc,areas,inds){
   const k=kw.toLowerCase();
   if(/^(how|what|why|is|checklist|mistakes|case study|guide)/.test(k)||/how much|how long|worth it|checklist|mistakes|case study/.test(k))return"support";
@@ -160,10 +184,10 @@ async function bingCompetitors(q,compMap,site){
 }
 async function generate(){
   const kw=$("kw").value.trim(),loc=$("loc").value.trim(),country=$("country").value,site=$("site").value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
-  const key=$("key").value.trim();
+  const key="";
   $("out").classList.add("hidden");$("log").textContent="";$("log").classList.add("hidden");
   if(!kw){$("status").innerHTML='<span class="err">Pehle main keyword likho.</span>';return}
-  if(key)localStorage.setItem("serperKey",key);
+  
   const areas=$("areas").value.split(",").map(s=>s.trim()).filter(Boolean);
   const inds=($("inds").value.split(",").map(s=>s.trim()).filter(Boolean).length?$("inds").value.split(",").map(s=>s.trim()).filter(Boolean):DEFAULT_INDS);
   $("run").disabled=true;
@@ -215,12 +239,12 @@ async function generate(){
       logLine("Step 2/3: Bing SERP se competitors fetch ho rahe hain (free mode)...");
       const qs=[kw,"best "+core+L,core+" near me"];
       for(const q of qs){const n=await bingCompetitors(q,compMap,site);logLine("  Bing: "+q+" se "+n+" results mile")}
-      if(!compMap.size)logLine("  Bing se competitor data nahi mila is dafa, plan keywords par banega. Google SERP ke liye Serper key dalo.");
+      if(!compMap.size)logLine("  Bing se competitor data nahi mila is dafa, plan keywords par banega.");
     }
     // 3) Clustering
-    logLine("Step 3/3: Machine-learning clustering ho rahi hai ("+items.length+" keywords)...");
+    logLine("Step 3/3: Machine learning clustering ho rahi hai ("+items.length+" keywords)...");
     await new Promise(r=>setTimeout(r,400));
-    const clusters=clusterKeywords(items).filter(c=>c.length);
+    const clusters=(await semanticClusters(items)).filter(c=>c.length);
     const pages=[];
     pages.push({page:title(kw),kw:kw.toLowerCase(),type:"pillar",support:items.filter(i=>i.kw!==kw.toLowerCase()).sort((a,b)=>b.serp-a.serp).slice(0,6).map(i=>i.kw),intent:"Transactional",priority:100,from:"Homepage + sab cluster pages",why:"Ye tumhara main money page hai. Baki sab pages is ko support karen gay."});
     const seenPage=new Set([kw.toLowerCase()]);

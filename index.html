@@ -4,371 +4,139 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<meta name="googlebot" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <title>Topical Cluster &amp; Authority Planner</title>
 <style>
-:root{--bg:#0b1220;--card:#121c30;--card2:#16233c;--line:#24365a;--txt:#e8eef9;--mut:#93a5c4;--acc:#3b82f6;--acc2:#22c55e;--warn:#f59e0b;--bad:#ef4444}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt)}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--mut);margin:0 0 18px;font-size:14px;line-height:1.5}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-label{font-size:12px;color:var(--mut);display:block;margin-bottom:5px;font-weight:600;letter-spacing:.02em}
-input,select,textarea{width:100%;background:#0d1626;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px 11px;font-size:14px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--acc)}
-textarea{min-height:62px;resize:vertical}
-button{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer}
-button:hover{filter:brightness(1.12)}button.sec{background:#1e2c47;color:var(--txt);border:1px solid var(--line)}
+:root{--bg:#f4f6fb;--card:#fff;--line:#e3e8f2;--txt:#17233b;--mut:#68748c;--acc:#ff6a00;--blue:#2563eb;--green:#0a9d58;--purple:#7c3aed}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+.top{background:#101a2e;color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.logo{font-weight:900;font-size:19px}.logo span{color:var(--acc)}.ver{font-size:12px;background:#1d2c49;padding:4px 10px;border-radius:99px;color:#bcd3f7}
+.wrap{max-width:1220px;margin:0 auto;padding:24px 18px 70px}
+h1{font-size:28px;margin:0 0 6px}.sub{color:var(--mut);line-height:1.6;margin:0 0 20px;max-width:850px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 2px 14px rgba(20,35,70,.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+label{font-size:12px;font-weight:800;color:var(--mut);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:14.5px;outline:none;background:#fbfcfe;color:var(--txt)}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff}
+textarea{min-height:58px;resize:vertical}
+button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px 24px;font-size:15px;font-weight:800;cursor:pointer}
+button:hover{filter:brightness(1.07)}button.sec{background:#eef2fa;color:var(--txt);border:1px solid var(--line);padding:10px 16px;font-size:13.5px}
 button:disabled{opacity:.55;cursor:wait}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
-.note{font-size:12.5px;color:var(--mut);line-height:1.55}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px}
-.stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:12px}
-h2{font-size:19px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 8px}
-.cluster{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#0f1930}
-.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;margin-right:6px}
-.b-pillar{background:#7c3aed}.b-service{background:#2563eb}.b-industry{background:#0891b2}.b-area{background:#059669}.b-support{background:#b45309}.b-commercial{background:#be185d}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
-.kw{color:#bcd3f7}.small{font-size:12px;color:var(--mut)}
-.tree{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word;background:#0d1626;border:1px solid var(--line);border-radius:12px;padding:16px}
-.err{color:#fca5a5}.ok{color:#86efac}.hidden{display:none}
-a{color:#7db3ff;word-break:break-all}
-@media(max-width:640px){h1{font-size:21px}table{font-size:12px}th:nth-child(4),td:nth-child(4){display:none}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.note{font-size:13px;color:var(--mut);line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.stat{background:linear-gradient(145deg,#fff,#f4f7ff);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat b{font-size:30px;display:block;color:#101a2e}.stat span{color:var(--mut);font-size:12.5px;font-weight:700}
+h2{font-size:20px;margin:0 0 6px}.h2sub{color:var(--mut);font-size:13.5px;margin:0 0 16px;line-height:1.55}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;color:#fff}
+.b-pillar{background:var(--purple)}.b-service{background:var(--blue)}.b-industry{background:#0891b2}.b-area{background:var(--green)}.b-support{background:#d97706}.b-commercial{background:#db2777}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#f8faff}
+tr:hover td{background:#fbfcff}.kw{color:#31518f}.small{font-size:12px;color:var(--mut);line-height:1.5}
+.bar{height:8px;background:#e8edf7;border-radius:99px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green))}
+.cluster{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:#fbfcff}
+.cluster h3{margin:0 0 8px;font-size:15.5px}
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.8;white-space:pre-wrap;background:#101a2e;color:#dbe7ff;border-radius:14px;padding:18px;overflow-x:auto}
+.err{color:#dc2626;font-weight:700}.ok{color:var(--green);font-weight:800}.hidden{display:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{background:#eef2fa;border:1px solid var(--line);color:var(--txt);padding:9px 16px;font-size:13.5px}
+.tab.on{background:#101a2e;color:#fff}
+a{color:var(--blue)}
+@media(max-width:640px){h1{font-size:22px}th:nth-child(4),td:nth-child(4){display:none}.card{padding:16px}}
 </style>
 </head>
 <body>
+<div class="top"><div class="logo">Topical<span>Cluster</span> Planner</div><div class="ver">Python scraping engine · v11 · noindex</div></div>
 <div class="wrap">
-<h1>Topical Cluster &amp; Authority Planner <span style="font-size:13px;color:#22c55e">v10 · 24 Dec 2026</span></h1>
-<p class="sub">Keyword + location do, tool LIVE data fetch karta hai: Google Autocomplete se real searched keywords, Bing SERP se competitors, phir machine-learning clustering (TF-IDF + cosine similarity) se topical map: pillar, service, industry, area aur supporting pages. Fetch me 10-30 second lagte hain, progress neeche live dikhta hai. Ye page noindex hai.</p>
+<h1>Topical Cluster &amp; Authority Planner</h1>
+<p class="sub">Keyword aur location do. Python engine server par live scraping karta hai: Google Autocomplete se real searched keywords, search engines se competitors aur un ke page titles, phir clustering se pura topical map: pillar, service, industry, area aur supporting pages, priority ke sath. Koi API key nahi.</p>
 
 <div class="card">
 <div class="grid">
-<div><label>Main keyword *</label><input id="kw" value="Local SEO Services in Denver" placeholder="e.g. Local SEO Services in Denver"></div>
-<div><label>Location (city / area)</label><input id="loc" value="Denver" placeholder="e.g. Denver"></div>
-<div><label>Country</label><select id="country"><option value="us">United States</option><option value="gb">United Kingdom</option><option value="au">Australia</option><option value="nz">New Zealand</option><option value="ca">Canada</option><option value="ie">Ireland</option><option value="ae">UAE / Dubai</option><option value="sa">Saudi Arabia</option><option value="qa">Qatar</option><option value="za">South Africa</option><option value="pk">Pakistan</option></select></div>
-<div><label>Your website (optional)</label><input id="site" placeholder="e.g. denverlocalseoservice.com"></div>
-<div><label>Depth (SERP queries / credits)</label><select id="depth"><option value="6">Light: 6 queries</option><option value="12" selected>Standard: 12 queries</option><option value="20">Deep: 20 queries</option></select></div>
-<div><label>Data source</label><input value="Free live fetch: Google Autocomplete + Bing SERP, koi API key nahi" readonly></div>
+<div><label>Main keyword</label><input id="kw" value="Local SEO Services in Denver"></div>
+<div><label>Location</label><input id="loc" value="Denver"></div>
+<div><label>Country</label><select id="country"><option value="us">United States</option><option value="gb">United Kingdom</option><option value="au">Australia</option><option value="nz">New Zealand</option><option value="ca">Canada</option><option value="ie">Ireland</option><option value="ae">UAE / Dubai</option><option value="pk">Pakistan</option></select></div>
+<div><label>Your website (optional)</label><input id="site" placeholder="denverlocalseoservice.com"></div>
 </div>
-<div class="grid" style="margin-top:12px">
-<div><label>Areas / nearby towns (comma separated, optional)</label><textarea id="areas" placeholder="Aurora, Lakewood, Arvada, Boulder, Littleton"></textarea></div>
-<div><label>Industries / niches (comma separated, optional)</label><textarea id="inds" placeholder="dentists, lawyers, plumbers, restaurants, real estate"></textarea></div>
+<div class="grid" style="margin-top:14px">
+<div><label>Areas (khali rakho to auto 20 areas)</label><textarea id="areas" placeholder="Aurora, Lakewood, Arvada"></textarea></div>
+<div><label>Industries (optional)</label><textarea id="inds" placeholder="dentists, lawyers, plumbers"></textarea></div>
+<div><label>Keyword Planner CSV (optional, real volume)</label><textarea id="planner" placeholder="keyword, 1000, Medium"></textarea></div>
 </div>
-<div style="margin-top:12px"><label>Google Ads Keyword Planner data (optional): Planner se CSV export kar ke yahan paste karo, volume aur competition real ho jaye ga</label><textarea id="planner" placeholder="Keyword, Avg. monthly searches, Competition&#10;local seo services in denver, 1000, Medium"></textarea></div>
-<div class="row">
-<button id="run">Fetch Live Data + Generate Plan</button>
-<span id="status" class="note"></span></div><div id="log" class="tree hidden" style="margin-top:12px;max-height:220px;overflow:auto"></div><div class="row" style="display:none">
-</div>
-<p class="note" style="margin-top:10px">Koi API key nahi hai. Tool Google Autocomplete aur Bing SERP se live data fetch karta hai, phir browser ke andar machine learning model (semantic embeddings) se keywords ko meaning ke hisab se cluster karta hai, jese paid tools karte hain. Volume aur difficulty estimate hai, exact nahi, tool saaf label kare ga.</p>
+<div class="row"><button id="run">Fetch Live Data + Generate Plan</button><span id="status" class="note"></span></div>
 </div>
 
 <div id="out" class="hidden">
-<div class="card"><h2>Summary: pehle ye samjho</h2><p class="note" id="verdict" style="font-size:14px;color:var(--txt)"></p><div class="stats" id="stats" style="margin-top:12px"></div></div>
-<div class="card"><h2>Competitors (SERP se)</h2><div id="comps" class="note">Competitor data fetch ho raha hai...</div></div>
-<div class="card"><h2>Topical Map (cluster shape)</h2><div class="tree" id="tree"></div>
-<div class="row"><button class="sec" id="copyTree">Copy map</button><button class="sec" id="csv">Download CSV (Google Sheet import)</button><button class="sec" id="sheetCopy">Copy for Google Sheet (paste)</button><button class="sec" id="sheetOpen">Copy + Open new Google Sheet</button><button class="sec" id="json">Download JSON</button></div>
-<p class="note">Google Sheet ke liye: CSV download kar ke Sheet me File, Import se lagao, ya "Copy for Google Sheet" dabao aur Sheet ke pehle cell me paste kar do, sara plan columns me khud bant jaye ga.</p></div>
-<div class="card"><h2>Area-wise Topical Clusters (har area ka apna plan)</h2><p class="note">Har area ke liye alag cluster: area pillar page, us ke service/commercial/industry/supporting pages. Area page pehle banao jab pillar aur service pages tayyar hon, warna thin pages ban jayen gay.</p><div id="areaPlans"></div></div>
-<div class="card"><h2>Clusters</h2><div id="clusters"></div></div>
-<div class="card"><h2>Page Plan (priority order)</h2><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Page / main keyword</th><th>Type</th><th>Supporting keywords</th><th>Intent</th><th>Competition</th><th>Volume</th><th>Priority</th><th>Internal link from</th></tr></thead><tbody id="pages"></tbody></table></div></div>
-<div class="card"><h2>Internal Linking Rules</h2><p class="note" id="links"></p></div>
+<div class="card"><h2>Summary</h2><p class="h2sub" id="verdict"></p><div class="stats" id="stats"></div></div>
+<div class="card"><h2>Competitors</h2><p class="h2sub">Search engines se live scrape hue domains, ranking titles ke sath.</p><div id="comps"></div></div>
+<div class="card"><h2>Topical Map</h2><p class="h2sub">Cluster shape me pura plan. Export Google Sheet me import ho jata hai.</p><div class="tree" id="tree"></div>
+<div class="row"><button class="sec" id="copyTree">Copy map</button><button class="sec" id="csv">Download CSV (Sheet import)</button><button class="sec" id="sheetCopy">Copy for Google Sheet</button><button class="sec" id="sheetOpen">Copy + Open new Sheet</button></div></div>
+<div class="card"><h2>Page Plan</h2><p class="h2sub">Priority order me. Pehle upar walay 10 pages banao, phir baki. Har keyword sirf aik page ka main keyword hai.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Page</th><th>Type</th><th>Supporting keywords</th><th>Intent</th><th>Competition</th><th>Volume</th><th>Priority</th></tr></thead><tbody id="pages"></tbody></table></div></div>
+<div class="card"><h2>Area-wise Clusters</h2><p class="h2sub">Har area ka apna plan. Area pages tab banao jab pillar aur service pages tayyar hon.</p><div id="areaPlans"></div></div>
+<div class="card"><h2>Keyword Clusters</h2><p class="h2sub">Meaning ke hisab se grouped keywords aur un ka source.</p><div id="clusters"></div></div>
 </div>
 </div>
-
 <script>
-const $=id=>document.getElementById(id);
-const STOP=new Set("the a an and or of for in on to with near me best top how what is are do does can i you your my our we it this that from at by be will should".split(" "));
-const DEFAULT_INDS=["dentists","lawyers","plumbers","electricians","restaurants","real estate agents","roofers","hvac companies","cleaning companies","gyms","salons","auto repair shops","chiropractors","accountants","home builders"];
-let lastPlan=null;
-
-function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function title(s){return s.replace(/\b\w/g,c=>c.toUpperCase())}
-function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-function tokens(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w))}
-function coreService(kw,loc){
-  let s=kw.toLowerCase();
-  if(loc)s=s.replace(new RegExp("\\b(in|near|at)\\s+"+loc.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"),"").replace(new RegExp("\\b"+loc.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"),"");
-  return s.replace(/\s+/g," ").trim()||kw.toLowerCase();
-}
-function seedKeywords(kw,loc,areas,inds){
-  const core=coreService(kw,loc), L=loc||"", set=new Map();
-  const add=(k,src)=>{k=k.replace(/\s+/g," ").trim().toLowerCase();if(k.length>3&&!set.has(k))set.set(k,{kw:k,src:src||"seed",serp:0})};
-  add(kw,"main");
-  const mods=["","best ","affordable ","top rated ","professional "];
-  const tails=[""," near me"," company"," agency"," expert"," consultant"," services"," cost"," pricing"," packages"," reviews"," for small businesses"," for local businesses"];
-  mods.forEach(m=>tails.forEach(t=>add(m+core+(L?" in "+L:"")+t)));
-  ["google business profile optimization","google maps ranking","local citations building","review management","local keyword research","location pages","near me search optimization","local link building","nap consistency audit","local seo audit","multi location seo","local schema markup"].forEach(s=>{
-    if(/seo|marketing/.test(core))add(s+(L?" in "+L:""),"service");
-  });
-  inds.forEach(i=>add(core+" for "+i+(L?" in "+L:""),"industry"));
-  areas.forEach(a=>{add(core+" in "+a,"area");add("best "+core+" in "+a,"area")});
-  ["how much does "+core+" cost","how long does "+core+" take to work","is "+core+" worth it","how to choose a "+core+" company","what does "+core+" include",core+" checklist",core+" mistakes to avoid",core+" case study"].forEach(k=>add(k,"support"));
-  return [...set.values()];
-}
-async function serper(q,key,country,loc){
-  const r=await fetch("https://google.serper.dev/search",{method:"POST",headers:{"X-API-KEY":key,"Content-Type":"application/json"},body:JSON.stringify({q,gl:country,hl:"en",num:10,location:loc||undefined})});
-  if(!r.ok)throw new Error("Serper error "+r.status);
-  return r.json();
-}
-function clusterKeywords(items){
-  const docs=items.map(i=>tokens(i.kw));
-  const df={};docs.forEach(d=>[...new Set(d)].forEach(t=>df[t]=(df[t]||0)+1));
-  const vecs=docs.map(d=>{const v={};d.forEach(t=>v[t]=(v[t]||0)+Math.log(1+items.length/(df[t]||1)));return v});
-  const cos=(a,b)=>{let dot=0,na=0,nb=0;for(const t in a){na+=a[t]*a[t];if(b[t])dot+=a[t]*b[t]}for(const t in b)nb+=b[t]*b[t];return na&&nb?dot/Math.sqrt(na*nb):0};
-  const used=new Array(items.length).fill(false),clusters=[];
-  const order=items.map((_,i)=>i).sort((a,b)=>(items[b].serp-items[a].serp)||items[a].kw.length-items[b].kw.length);
-  order.forEach(i=>{
-    if(used[i])return;used[i]=true;const group=[i];
-    order.forEach(j=>{if(!used[j]&&cos(vecs[i],vecs[j])>=0.42){used[j]=true;group.push(j)}});
-    clusters.push(group.map(x=>items[x]));
-  });
-  return clusters;
-}
-
-
-const KNOWN_AREAS={
-"denver":["Aurora","Lakewood","Arvada","Westminster","Thornton","Centennial","Boulder","Littleton","Englewood","Parker","Castle Rock","Broomfield","Brighton","Commerce City","Wheat Ridge","Golden","Highlands Ranch","Lone Tree","Greenwood Village","Cherry Creek"],
-"london":["Westminster","Camden","Islington","Hackney","Southwark","Lambeth","Wandsworth","Ealing","Haringey","Croydon","Bromley","Greenwich","Tower Hamlets","Newham","Brent","Hammersmith","Kensington","Richmond","Kingston","Hounslow"],
-"manchester":["Salford","Stockport","Trafford","Oldham","Rochdale","Bury","Bolton","Wigan","Tameside","Altrincham","Didsbury","Chorlton","Withington","Levenshulme","Prestwich","Sale","Urmston","Eccles","Ashton-under-Lyne","Middleton"],
-"sydney":["Parramatta","North Sydney","Chatswood","Bondi","Manly","Newtown","Surry Hills","Hornsby","Ryde","Blacktown","Liverpool","Cronulla","Randwick","Mosman","Balmain","Leichhardt","Marrickville","Ashfield","Burwood","Strathfield"],
-"auckland":["Manukau","North Shore","Waitakere","Henderson","Takapuna","Newmarket","Ponsonby","Mount Eden","Grey Lynn","Remuera","Epsom","Onehunga","Otahuhu","Papakura","Albany","Botany","Howick","Pakuranga","Mission Bay","Devonport"],
-"dubai":["Deira","Bur Dubai","Jumeirah","Al Barsha","Dubai Marina","JLT","Business Bay","Downtown Dubai","Al Qusais","Karama","Satwa","Mirdif","JVC","Arabian Ranches","Palm Jumeirah","Al Nahda","International City","Discovery Gardens","Motor City","Sports City"]
+const $=id=>document.getElementById(id);let lastPlan=null;
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+$("run").onclick=async()=>{
+  const kw=$("kw").value.trim();
+  if(!kw){$("status").innerHTML='<span class="err">Pehle main keyword likho.</span>';$("out").classList.add("hidden");return}
+  $("run").disabled=true;$("out").classList.add("hidden");
+  const t0=Date.now();const tick=setInterval(()=>{$("status").textContent="Python engine live scraping kar raha hai... "+Math.round((Date.now()-t0)/1000)+"s"},500);
+  try{
+    const r=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({keyword:kw,location:$("loc").value.trim(),country:$("country").value,site:$("site").value.trim(),
+        areas:$("areas").value,industries:$("inds").value,planner:$("planner").value})});
+    const d=await r.json();clearInterval(tick);
+    if(!r.ok||d.error)throw new Error(d.error||("Server error "+r.status));
+    lastPlan=d;render(d);
+    $("status").innerHTML='<span class="ok">Plan tayyar hai, '+d.seconds+' second lage.</span> Data abhi fetch hua: '+new Date().toLocaleString();
+  }catch(e){clearInterval(tick);$("status").innerHTML='<span class="err">Error: '+esc(e.message)+'</span>'}
+  $("run").disabled=false;
 };
-async function discoverAreas(loc){
-  if(!loc)return[];
-  const known=KNOWN_AREAS[loc.toLowerCase()];
-  if(known)return known;
-  try{
-    const q=encodeURIComponent(loc+" neighborhoods areas suburbs");
-    const r=await fetchTimeout("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+q+"&format=json&origin=*",12000);
-    if(r.ok){const d=await r.json();const titles=(d.query.search||[]).map(x=>x.title);
-      logLine("Wikipedia se area pages mile: "+titles.join(", "));}
-  }catch(e){}
-  return[];
-}
-async function semanticClusters(items){
-  try{
-    logLine("Machine learning model load ho raha hai (semantic embeddings, pehli dafa thora time lage ga)...");
-    const {pipeline}=await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");
-    const extractor=await pipeline("feature-extraction","Xenova/all-MiniLM-L6-v2",{quantized:true});
-    const texts=items.map(i=>i.kw);
-    const out=await extractor(texts,{pooling:"mean",normalize:true});
-    const dims=out.dims[1],data=out.data;
-    const vec=i=>Array.from(data.slice(i*dims,(i+1)*dims));
-    const vecs=texts.map((_,i)=>vec(i));
-    const cos=(a,b)=>a.reduce((s,x,j)=>s+x*b[j],0);
-    const used=new Array(items.length).fill(false),clusters=[];
-    const order=items.map((_,i)=>i).sort((a,b)=>items[b].serp-items[a].serp);
-    order.forEach(i=>{if(used[i])return;used[i]=true;const g=[i];
-      order.forEach(j=>{if(!used[j]&&cos(vecs[i],vecs[j])>=0.72&&g.length<14){used[j]=true;g.push(j)}});
-      clusters.push(g.map(x=>items[x]))});
-    logLine("ML semantic clustering ho gayi: "+clusters.length+" clusters meaning ke hisab se bane.");
-    return clusters;
-  }catch(e){
-    logLine("ML model load nahi hua ("+e.message+"), TF-IDF clustering use ho rahi hai.");
-    return clusterKeywords(items);
-  }
-}
-function pageType(kw,loc,areas,inds){
-  const k=kw.toLowerCase();
-  if(/^(how|what|why|is|checklist|mistakes|case study|guide)/.test(k)||/how much|how long|worth it|checklist|mistakes|case study/.test(k))return"support";
-  if(areas.some(a=>k.includes(a.toLowerCase()))&&loc&&!k.includes(loc.toLowerCase()))return"area";
-  if(inds.some(i=>k.includes(i.toLowerCase().replace(/s$/,""))))return"industry";
-  if(/cost|pricing|packages|reviews|best|top rated|company|agency|near me/.test(k))return"commercial";
-  return"service";
-}
-function intent(kw){const k=kw.toLowerCase();if(/^(how|what|why|is)/.test(k)||/checklist|mistakes|guide/.test(k))return"Informational";if(/cost|pricing|best|reviews|near me|company|agency/.test(k))return"Transactional";return"Commercial"}
-function logLine(t){const el=$("log");el.classList.remove("hidden");el.textContent+=t+"\n";el.scrollTop=el.scrollHeight}
-async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||12000);try{return await fetch(url,{signal:c.signal})}finally{clearTimeout(t)}}
-async function autocomplete(q){
-  const viaJsonp=()=>new Promise(resolve=>{
-    const cb="acb"+Math.random().toString(36).slice(2);
-    const sc=document.createElement("script");
-    const timer=setTimeout(()=>{cleanup();resolve([])},7000);
-    function cleanup(){clearTimeout(timer);delete window[cb];sc.remove()}
-    window[cb]=d=>{cleanup();resolve((d&&d[1])||[])};
-    sc.onerror=()=>{cleanup();resolve([])};
-    sc.src="https://suggestqueries.google.com/complete/search?client=chrome&hl=en&callback="+cb+"&q="+encodeURIComponent(q);
-    document.head.appendChild(sc);
-  });
-  const r=await viaJsonp();if(r.length)return r;
-  try{const resp=await fetchTimeout("https://api.allorigins.win/raw?url="+encodeURIComponent("https://suggestqueries.google.com/complete/search?client=firefox&hl=en&q="+encodeURIComponent(q)),10000);
-    if(resp.ok){const d=await resp.json();return d[1]||[]}}catch(e){}
-  return[];
-}
-async function bingCompetitors(q,compMap,site){
-  const engines=["https://search.brave.com/search?q=","https://www.ecosia.org/search?q=","https://search.yahoo.com/search?p=","https://www.mojeek.com/search?q="];
-  for(const eng of engines){
-    const url=eng+encodeURIComponent(q);
-  try{
-    let html="";
-    try{const jr=await fetchTimeout("https://r.jina.ai/"+url,9000);if(jr.ok)html=await jr.text()}catch(e){}
-    if(html){
-      const md=/\[([^\]]+)\]\((https?:[^)\s]+)\)/g;let mm,n2=0;
-      while((mm=md.exec(html))&&n2<25){try{const host=new URL(mm[2]).hostname.replace(/^www\./,"");
-        if(/(^|\.)(brave\.com|ecosia\.org|yahoo\.com|mojeek\.com|bing\.com|microsoft\.com|msn\.com|duckduckgo\.com|jina\.ai)$/.test(host)||host.startsWith("search.")||host.startsWith("cdn."))continue; if(/settings|why am i seeing|image \d/i.test(mm[1]))continue;
-        if(site&&host===site)continue;
-        const c=compMap.get(host)||{host,count:0,best:99,titles:[]};c.count++;c.best=Math.min(c.best,n2+1);if(mm[1]&&c.titles.length<3)c.titles.push(mm[1]);compMap.set(host,c);n2++;
-      }catch(e){}}
-      if(n2)return n2;
-    }
-    const r=await fetchTimeout("https://api.allorigins.win/raw?url="+encodeURIComponent(url),9000);
-    if(!r.ok)return 0;html=await r.text();let n=0;
-    const re=/<h2[^>]*>\s*<a[^>]+href="(https?:[^"]+)"[^>]*>(.*?)<\/a>/gi;let m;
-    while((m=re.exec(html))&&n<10){
-      try{const host=new URL(m[1].replace(/&amp;/g,"&")).hostname.replace(/^www\./,"");
-        if(/bing\.com|microsoft\.com|msn\.com/.test(host))continue;
-        if(site&&host===site)continue;
-        const titleText=m[2].replace(/<[^>]+>/g,"").trim();
-        const c=compMap.get(host)||{host,count:0,best:99,titles:[]};c.count++;c.best=Math.min(c.best,n+1);if(titleText&&c.titles.length<3)c.titles.push(titleText);compMap.set(host,c);n++;
-      }catch(e){}
-    }
-    return n;
-  }catch(e){}
-  }
-  return 0;
-}
-async function generate(){
-  const kw=$("kw").value.trim(),loc=$("loc").value.trim(),country=$("country").value,site=$("site").value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
-  const key="";
-  $("out").classList.add("hidden");$("log").textContent="";$("log").classList.add("hidden");
-  if(!kw){$("status").innerHTML='<span class="err">Pehle main keyword likho.</span>';return}
-  
-  let areas=$("areas").value.split(",").map(s=>s.trim()).filter(Boolean);
-  const inds=($("inds").value.split(",").map(s=>s.trim()).filter(Boolean).length?$("inds").value.split(",").map(s=>s.trim()).filter(Boolean):DEFAULT_INDS);
-  $("run").disabled=true;
-  const t0=Date.now();
-  try{
-    const core=coreService(kw,loc),L=loc?" in "+loc:"";
-    const items=seedKeywords(kw,loc,areas,inds);
-    const byKw=new Map(items.map(i=>[i.kw,i]));
-    const compMap=new Map();let queriesRun=0,paa=[],fetchedKw=0;
-    // 1) Google Autocomplete live fetch (free)
-    const expansions=[kw,core+L,core+" near me","best "+core+L,core+" cost",core+" for","how much does "+core+" cost","how to choose "+core,core+" vs",core+" company",core+" agency",core+" services",core+" packages",core+" reviews",core+" for small",core+" expert"];
-    inds.slice(0,6).forEach(i=>expansions.push(core+" for "+i));
-    areas.slice(0,6).forEach(a=>expansions.push(core+" in "+a));
-    "abcdefgh".split("").forEach(ch=>expansions.push(core+" "+ch));
-    if(!areas.length&&loc){areas=await discoverAreas(loc);if(areas.length)logLine(loc+" ke "+areas.length+" areas auto fetch ho gaye: "+areas.join(", "));else logLine(loc+" ke areas auto nahi mile, areas wale khane me khud likh do to area plan ban jaye ga.")}
-    logLine("Step 1/3: Google Autocomplete se real searched keywords fetch ho rahe hain ("+expansions.length+" queries)...");
-    for(let i=0;i<expansions.length;i+=6){
-      const batch=expansions.slice(i,i+6);
-      const results=await Promise.all(batch.map(q=>autocomplete(q)));
-      results.forEach((list,bi)=>{
-        list.forEach(sug=>{
-          const k=String(sug).toLowerCase().trim();if(!k)return;fetchedKw++;
-          if(!byKw.has(k)){const it={kw:k,src:"Google Autocomplete",serp:3};items.push(it);byKw.set(k,it)}
-          else byKw.get(k).serp+=2;
-        });
-      });
-      logLine("  "+Math.min(i+6,expansions.length)+"/"+expansions.length+" queries ho gayin, ab tak "+fetchedKw+" suggestions mile");
-      $("status").textContent="Live data fetch ho raha hai... "+Math.round((Date.now()-t0)/1000)+"s";
-    }
-    // 2) Competitors: Serper Google SERP if key, else Bing free
-    if(key){
-      logLine("Step 2/3: Serper se Google SERP aur competitors fetch ho rahe hain...");
-      let qs=[kw,"best "+core+L,core+" near me",core+" cost"+L,core+" company"+L,core+" for small businesses"+L,core+" reviews"+L,"how much does "+core+" cost"+L,core+" packages"+L,core+" expert"+L,core+" agency"+L,core+" consultant"+L];
-      inds.slice(0,4).forEach(i=>qs.push(core+" for "+i+L));
-      areas.slice(0,4).forEach(a=>qs.push(core+" in "+a));
-      qs=qs.slice(0,parseInt($("depth").value));
-      for(const q of qs){
-        const d=await serper(q,key,country,loc);queriesRun++;
-        (d.organic||[]).forEach((o,idx)=>{
-          try{const host=new URL(o.link).hostname.replace(/^www\./,"");
-            if(site&&host===site)return;
-            const c=compMap.get(host)||{host,count:0,best:99,titles:[]};c.count++;c.best=Math.min(c.best,idx+1);if(c.titles.length<3)c.titles.push(o.title);compMap.set(host,c);
-          }catch(e){}
-        });
-        (d.relatedSearches||[]).forEach(r=>{const k=(r.query||"").toLowerCase();if(k&&!byKw.has(k)){const it={kw:k,src:"Google related search",serp:2};items.push(it);byKw.set(k,it)}});
-        (d.peopleAlsoAsk||[]).forEach(p=>{if(p.question)paa.push(p.question)});
-        logLine("  Google SERP: "+q+" ("+queriesRun+"/"+qs.length+")");
-      }
-    }else{
-      logLine("Step 2/3: Bing SERP se competitors fetch ho rahe hain (free mode)...");
-      const qs=[kw,"best "+core+L,core+" near me"];
-      for(const q of qs){const n=await bingCompetitors(q,compMap,site);logLine("  Bing: "+q+" se "+n+" results mile")}
-      if(!compMap.size)logLine("  Bing se competitor data nahi mila is dafa, plan keywords par banega.");
-    }
-    // 3) Clustering
-    logLine("Step 3/3: Machine learning clustering ho rahi hai ("+items.length+" keywords)...");
-    await new Promise(r=>setTimeout(r,400));
-    const clusters=(await semanticClusters(items)).filter(c=>c.length);
-    const pages=[];
-    pages.push({page:title(kw),kw:kw.toLowerCase(),type:"pillar",support:items.filter(i=>i.kw!==kw.toLowerCase()).sort((a,b)=>b.serp-a.serp).slice(0,6).map(i=>i.kw),intent:"Transactional",priority:100,from:"Homepage + sab cluster pages",why:"Ye tumhara main money page hai. Baki sab pages is ko support karen gay."});
-    const seenPage=new Set([kw.toLowerCase()]);
-    clusters.forEach(c=>{
-      const sorted=[...c].sort((a,b)=>(b.serp-a.serp)||a.kw.length-b.kw.length);
-      const head=sorted[0];
-      if(seenPage.has(head.kw))return;seenPage.add(head.kw);
-      const type=pageType(head.kw,loc,areas,inds);
-      const score=Math.min(98,40+head.serp*4+Math.min(20,c.length*2)+(type==="commercial"?14:type==="service"?10:type==="industry"?8:type==="area"?7:3));
-      const why={service:"Service page: is service ko alag page par target karo taake Google ko topic saaf samajh aye.",commercial:"Commercial page: ye keyword kharidne wale log search karte hain, is liye priority zyada hai.",industry:"Industry page: is niche ke clients ke liye alag page, un ki problems aur examples ke sath.",area:"Area page: is area ke logon ke liye alag page, local proof aur area ka naam har jagah.",support:"Supporting content: sawal ka jawab do aur andar money page ko link do, is se topical authority banti hai."}[type];
-      pages.push({page:title(head.kw),kw:head.kw,type,support:sorted.slice(1,7).map(i=>i.kw),intent:intent(head.kw),priority:score,from:"Pillar page",why});
-    });
-    pages.sort((a,b)=>b.priority-a.priority);
-    const plannerMap=new Map();
-    $("planner").value.split(/\n/).forEach(line=>{
-      const parts=line.split(/[,\t]/).map(x=>x.trim().replace(/^"|"$/g,""));
-      if(parts.length>=2&&!/keyword/i.test(parts[0]))plannerMap.set(parts[0].toLowerCase(),{volume:parts[1]||"",competition:parts[2]||""});
-    });
-    if(plannerMap.size)logLine("Google Ads Keyword Planner data mila: "+plannerMap.size+" keywords ka volume/competition plan me lag gaya.");
-    pages.forEach(pg=>{const m=plannerMap.get(pg.kw);if(m){pg.volume=m.volume;pg.competition=m.competition}});
-    const areaPlans=areas.slice(0,20).map(a=>({area:a,pages:[
-      {page:title(core+" in "+a),type:"area pillar",kw:core+" in "+a.toLowerCase()},
-      {page:title("Best "+core+" in "+a),type:"commercial",kw:"best "+core+" in "+a.toLowerCase()},
-      {page:title(core+" Cost in "+a),type:"commercial",kw:core+" cost in "+a.toLowerCase()},
-      {page:title(core+" Near "+a),type:"area",kw:core+" near "+a.toLowerCase()},
-      ...inds.slice(0,3).map(i=>({page:title(core+" for "+i+" in "+a),type:"industry",kw:core+" for "+i+" in "+a.toLowerCase()})),
-      {page:title("How to Choose "+core+" in "+a),type:"support",kw:"how to choose "+core+" in "+a.toLowerCase()}
-    ]}));
-    const comps=[...compMap.values()].sort((a,b)=>b.count-a.count||a.best-b.best).slice(0,10);
-    const secs=Math.round((Date.now()-t0)/1000);
-    lastPlan={keyword:kw,location:loc,country,site,queriesRun,keywords:items.length,fetchedKw,clusters:clusters.length,competitors:comps,pages,areaPlans,areas,paa:[...new Set(paa)].slice(0,15),generated:new Date().toISOString(),seconds:secs};
-    render(lastPlan,clusters,core,loc);
-    logLine("Data fetched at: "+new Date().toLocaleString()+" | Ho gaya: "+secs+" second me "+fetchedKw+" live suggestions, "+items.length+" total keywords, "+clusters.length+" clusters, "+pages.length+" pages.");
-    $("status").innerHTML='<span class="ok">Plan tayyar hai, '+secs+' second lage.</span> '+(key?queriesRun+" Google SERP queries chali.":"Free live data use hua, koi credit nahi laga.");
-  }catch(e){
-    $("status").innerHTML='<span class="err">Error: '+esc(e.message)+'</span>';
-    logLine("Error: "+e.message);
-  }finally{$("run").disabled=false}
-}
-function render(plan,clusters,core,loc){
+function render(d){
   $("out").classList.remove("hidden");
-  $("verdict").textContent="Tumhara main page \""+plan.pages[0].page+"\" hoga. Us ke neeche "+plan.pages.filter(p=>p.type==="service").length+" service, "+plan.pages.filter(p=>p.type==="industry").length+" industry, "+(plan.areaPlans?plan.areaPlans.length:0)+" area clusters aur "+plan.pages.filter(p=>p.type==="support").length+" supporting pages banein gay, total "+plan.pages.length+" pages. Pehle priority wale pehle 10 pages banao, phir baki. Har keyword sirf aik page ka main keyword hai, duplicate pages mat banana warna cannibalization hogi.";
-  $("stats").innerHTML=[[plan.fetchedKw||0,"live suggestions fetched"],[plan.keywords,"total keywords"],[plan.clusters,"clusters"],[plan.pages.length,"pages plan me"],[plan.competitors.length,"competitors"]].map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join("");
-  $("comps").innerHTML=plan.competitors.length?'<table><thead><tr><th>Competitor</th><th>SERP appearances</th><th>Best position</th><th>Ranking titles</th></tr></thead><tbody>'+plan.competitors.map(c=>"<tr><td><b>"+esc(c.host)+"</b></td><td>"+c.count+"</td><td>#"+c.best+"</td><td class='small'>"+c.titles.map(esc).join("<br>")+"</td></tr>").join("")+"</tbody></table>":"Is dafa competitor data fetch nahi hua, search engines ne block kiya. Dobara run karo, plan keywords par ban gaya hai.";
-  const groups={pillar:[],service:[],commercial:[],industry:[],area:[],support:[]};
-  plan.pages.forEach(p=>groups[p.type].push(p));
-  let tree="PILLAR\n└─ "+plan.pages[0].page+"  (/"+slug(plan.keyword)+"/)\n";
-  [["service","SERVICE PAGES"],["commercial","COMMERCIAL PAGES"],["industry","INDUSTRY PAGES"],["area","AREA PAGES"],["support","SUPPORTING / BLOG"]].forEach(g=>{
+  const count=t=>d.pages.filter(p=>p.type===t).length;
+  $("verdict").textContent="Main page \""+d.pages[0].page+"\" hoga. Us ke neeche "+count("service")+" service, "+count("commercial")+" commercial, "+count("industry")+" industry, "+d.areaPlans.length+" area clusters aur "+count("support")+" supporting pages. Total "+d.pages.length+" pages plan me hain.";
+  $("stats").innerHTML=[[d.fetched,"live suggestions fetched"],[d.keywords,"total keywords"],[d.clusters,"clusters"],[d.pages.length,"pages"],[d.competitors.length,"competitors"],[d.areaPlans.length,"area clusters"]]
+    .map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join("");
+  $("comps").innerHTML=d.competitors.length?'<div style="overflow-x:auto"><table><thead><tr><th>Competitor</th><th>Appearances</th><th>Best position</th><th>Ranking titles</th></tr></thead><tbody>'+
+    d.competitors.map(c=>"<tr><td><b>"+esc(c.host)+"</b>"+(c.h1?"<br><span class='small'>H1: "+esc(c.h1)+"</span>":"")+"</td><td>"+c.count+"</td><td>#"+c.best+"</td><td class='small'>"+(c.titles||[]).map(esc).join("<br>")+"</td></tr>").join("")+"</tbody></table></div>"
+    :'<p class="note">Is dafa competitor data fetch nahi hua, dobara run karo.</p>';
+  const groups={service:[],commercial:[],industry:[],area:[],support:[]};
+  d.pages.forEach(p=>{if(groups[p.type])groups[p.type].push(p)});
+  let tree="PILLAR\n└─ "+d.pages[0].page+"  (/"+slug(d.keyword)+"/)\n";
+  [["service","SERVICE PAGES"],["commercial","COMMERCIAL PAGES"],["industry","INDUSTRY PAGES"],["support","SUPPORTING"]].forEach(g=>{
     if(!groups[g[0]].length)return;tree+="\n"+g[1]+"\n";
-    groups[g[0]].slice(0,25).forEach((p,i,a)=>{tree+=(i===a.length-1?"└─ ":"├─ ")+p.page+"  (priority "+p.priority+")\n"});
+    groups[g[0]].slice(0,20).forEach((p,i,a)=>{tree+=(i===a.length-1?"└─ ":"├─ ")+p.page+"  (priority "+p.priority+")\n"});
   });
+  tree+="\nAREA CLUSTERS ("+d.areaPlans.length+")\n"+d.areaPlans.map(a=>"├─ "+a.area+" ("+a.pages.length+" pages)").join("\n");
   $("tree").textContent=tree;
-  $("areaPlans").innerHTML=(plan.areaPlans&&plan.areaPlans.length)?plan.areaPlans.map(ap=>'<div class="cluster"><h3>'+esc(ap.area)+' cluster</h3><div class="tree" style="border:0;padding:8px">'+esc(ap.area.toUpperCase())+"\n"+ap.pages.map((pg,i)=>((i===ap.pages.length-1?"└─ ":"├─ ")+pg.page+"  ["+pg.type+"]  /"+slug(pg.kw)+"/")).join("\n")+'</div></div>').join(""):"<p class='note'>Areas nahi mile. Areas wale khane me areas likh kar dobara run karo.</p>";
-  $("clusters").innerHTML=clusters.slice(0,30).map((c,i)=>{
-    const sorted=[...c].sort((a,b)=>b.serp-a.serp);
-    return '<div class="cluster"><h3>Cluster '+(i+1)+': '+esc(title(sorted[0].kw))+'</h3><div class="kw">'+sorted.slice(0,14).map(x=>esc(x.kw)).join(" · ")+'</div><div class="small" style="margin-top:6px">'+c.length+' keywords · sources: '+esc([...new Set(c.map(x=>x.src))].join(", "))+'</div></div>';
-  }).join("");
-  $("pages").innerHTML=plan.pages.map((p,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+esc(p.page)+"</b><br><span class='small'>/"+slug(p.kw)+"/</span><br><span class='small'>"+esc(p.why||"")+"</span></td><td><span class='badge b-"+p.type+"'>"+p.type+"</span></td><td class='kw'>"+p.support.map(esc).join("<br>")+"</td><td>"+p.intent+"</td><td>"+(p.competition||(p.priority>=85?"High":p.priority>=65?"Medium":"Low"))+"</td><td>"+(p.volume||(p.priority>=85?"High":p.priority>=65?"Medium":"Low"))+"</td><td><b>"+p.priority+"</b></td><td>"+esc(p.from)+"</td></tr>").join("");
-  $("links").textContent="Pillar page se har service, industry aur area page ko link do. Har cluster page wapas pillar ko exact main keyword anchor se link kare. Industry pages apni related service page ko, area pages pillar aur qareebi area pages ko link karen. Supporting blog posts usi cluster ke money page ko link karen jis sawal ka jawab wo dete hain. Aik keyword sirf aik page ka main keyword rakho taake cannibalization na ho.";
+  $("pages").innerHTML=d.pages.map((p,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+esc(p.page)+"</b><br><span class='small'>/"+slug(p.kw)+"/</span><br><span class='small'>"+esc(p.why||"")+"</span></td>"+
+    "<td><span class='badge b-"+p.type+"'>"+p.type+"</span></td><td class='kw'>"+(p.support||[]).map(esc).join("<br>")+"</td><td>"+p.intent+"</td>"+
+    "<td>"+esc(p.competition||(p.priority>=85?"High":p.priority>=65?"Medium":"Low"))+"</td><td>"+esc(p.volume||(p.priority>=85?"High":p.priority>=65?"Medium":"Low"))+"</td>"+
+    "<td><b>"+p.priority+"</b><div class='bar'><i style='width:"+p.priority+"%'></i></div></td></tr>").join("");
+  $("areaPlans").innerHTML=d.areaPlans.map(ap=>'<div class="cluster"><h3>'+esc(ap.area)+' cluster</h3><div class="tree" style="padding:12px">'+
+    esc(ap.area.toUpperCase()+"\n"+ap.pages.map((pg,i)=>((i===ap.pages.length-1?"└─ ":"├─ ")+pg.page+"  ["+pg.type+"]")).join("\n"))+"</div></div>").join("");
+  $("clusters").innerHTML=d.clusterList.map((c,i)=>'<div class="cluster"><h3>Cluster '+(i+1)+": "+esc(c.head)+'</h3><div class="kw">'+c.keywords.map(esc).join(" · ")+
+    '</div><div class="small" style="margin-top:6px">Sources: '+esc(c.sources.join(", "))+"</div></div>").join("");
   $("out").scrollIntoView({behavior:"smooth"});
 }
+function planRows(){
+  const rows=[["#","Page","URL slug","Main keyword","Type","Supporting keywords","Intent","Competition","Volume","Priority","Status"]];
+  lastPlan.pages.forEach((p,i)=>rows.push([i+1,p.page,"/"+slug(p.kw)+"/",p.kw,p.type,(p.support||[]).join(" | "),p.intent,p.competition||"",p.volume||"",p.priority,"To do"]));
+  let n=rows.length-1;
+  lastPlan.areaPlans.forEach(ap=>ap.pages.forEach(pg=>rows.push([++n,pg.page,"/"+slug(pg.kw)+"/",pg.kw,ap.area+" "+pg.type,"","","","","","To do"])));
+  return rows;
+}
 function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
-document.getElementById("run").onclick=()=>generate();
 $("copyTree").onclick=()=>{navigator.clipboard.writeText($("tree").textContent);$("status").textContent="Map copy ho gaya."};
-function planRows(){const rows=[["#","Page","URL slug","Main keyword","Type","Supporting keywords","Intent","Priority","Internal link from","Status"]];lastPlan.pages.forEach((p,i)=>rows.push([i+1,p.page,"/"+slug(p.kw)+"/",p.kw,p.type,p.support.join(" | "),p.intent,p.priority,p.from,"To do"]));
-  let n=rows.length-1;(lastPlan.areaPlans||[]).forEach(ap=>ap.pages.forEach(pg=>rows.push([++n,pg.page,"/"+slug(pg.kw)+"/",pg.kw,ap.area+" "+pg.type,"","","","Area cluster: "+ap.area,"To do"])));
-  return rows}
-$("csv").onclick=()=>{if(!lastPlan)return;download("topical-plan.csv",planRows().map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};
-function copySheet(){if(!lastPlan)return false;navigator.clipboard.writeText(planRows().map(r=>r.map(c=>String(c).replace(/\t/g," ")).join("\t")).join("\n"));return true}
+$("csv").onclick=()=>{if(lastPlan)download("topical-plan.csv",planRows().map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};
+function copySheet(){if(!lastPlan)return false;navigator.clipboard.writeText(planRows().map(r=>r.join("\t")).join("\n"));return true}
 $("sheetCopy").onclick=()=>{if(copySheet())$("status").textContent="Plan copy ho gaya, Google Sheet ke pehle cell me paste kar do."};
-$("sheetOpen").onclick=()=>{if(copySheet()){window.open("https://sheets.new","_blank");$("status").textContent="Nayi Google Sheet khul gayi, pehle cell me paste kar do."}};
-$("json").onclick=()=>{if(lastPlan)download("topical-plan.json",JSON.stringify(lastPlan,null,2),"application/json")};
+$("sheetOpen").onclick=()=>{if(copySheet())window.open("https://sheets.new","_blank")};
 </script>
 </body>
 </html>

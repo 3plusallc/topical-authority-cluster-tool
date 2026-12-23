@@ -207,8 +207,8 @@ async function bingCompetitors(q,compMap,site){
     try{const jr=await fetchTimeout("https://r.jina.ai/"+url,9000);if(jr.ok)html=await jr.text()}catch(e){}
     if(html){
       const md=/\[([^\]]+)\]\((https?:[^)\s]+)\)/g;let mm,n2=0;
-      while((mm=md.exec(html))&&n2<10){try{const host=new URL(mm[2]).hostname.replace(/^www\./,"");
-        if(/bing\.com|microsoft\.com|msn\.com|jina\.ai|mojeek\.com|duckduckgo\.com/.test(host))continue;
+      while((mm=md.exec(html))&&n2<25){try{const host=new URL(mm[2]).hostname.replace(/^www\./,"");
+        if(/(^|\.)(brave\.com|ecosia\.org|yahoo\.com|mojeek\.com|bing\.com|microsoft\.com|msn\.com|duckduckgo\.com|jina\.ai)$/.test(host)||host.startsWith("search.")||host.startsWith("cdn."))continue; if(/settings|why am i seeing|image \d/i.test(mm[1]))continue;
         if(site&&host===site)continue;
         const c=compMap.get(host)||{host,count:0,best:99,titles:[]};c.count++;c.best=Math.min(c.best,n2+1);if(mm[1]&&c.titles.length<3)c.titles.push(mm[1]);compMap.set(host,c);n2++;
       }catch(e){}}

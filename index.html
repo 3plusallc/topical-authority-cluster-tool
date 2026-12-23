@@ -151,7 +151,7 @@ async function semanticClusters(items){
   try{
     logLine("Machine learning model load ho raha hai (semantic embeddings, pehli dafa thora time lage ga)...");
     const {pipeline}=await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");
-    const extractor=await pipeline("feature-extraction","Xenova/all-MiniLM-L6-v2");
+    const extractor=await pipeline("feature-extraction","Xenova/all-MiniLM-L6-v2",{quantized:true});
     const texts=items.map(i=>i.kw);
     const out=await extractor(texts,{pooling:"mean",normalize:true});
     const dims=out.dims[1],data=out.data;
@@ -161,7 +161,7 @@ async function semanticClusters(items){
     const used=new Array(items.length).fill(false),clusters=[];
     const order=items.map((_,i)=>i).sort((a,b)=>items[b].serp-items[a].serp);
     order.forEach(i=>{if(used[i])return;used[i]=true;const g=[i];
-      order.forEach(j=>{if(!used[j]&&cos(vecs[i],vecs[j])>=0.55){used[j]=true;g.push(j)}});
+      order.forEach(j=>{if(!used[j]&&cos(vecs[i],vecs[j])>=0.72&&g.length<14){used[j]=true;g.push(j)}});
       clusters.push(g.map(x=>items[x]))});
     logLine("ML semantic clustering ho gayi: "+clusters.length+" clusters meaning ke hisab se bane.");
     return clusters;
@@ -182,16 +182,37 @@ function intent(kw){const k=kw.toLowerCase();if(/^(how|what|why|is)/.test(k)||/c
 function logLine(t){const el=$("log");el.classList.remove("hidden");el.textContent+=t+"\n";el.scrollTop=el.scrollHeight}
 async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||12000);try{return await fetch(url,{signal:c.signal})}finally{clearTimeout(t)}}
 async function autocomplete(q){
-  const url="https://suggestqueries.google.com/complete/search?client=firefox&hl=en&q="+encodeURIComponent(q);
-  try{const r=await fetchTimeout(url,9000);if(r.ok){const d=await r.json();return d[1]||[]}}catch(e){}
-  try{const r=await fetchTimeout("https://api.allorigins.win/raw?url="+encodeURIComponent(url),15000);if(r.ok){const d=await r.json();return d[1]||[]}}catch(e){}
+  const viaJsonp=()=>new Promise(resolve=>{
+    const cb="acb"+Math.random().toString(36).slice(2);
+    const sc=document.createElement("script");
+    const timer=setTimeout(()=>{cleanup();resolve([])},7000);
+    function cleanup(){clearTimeout(timer);delete window[cb];sc.remove()}
+    window[cb]=d=>{cleanup();resolve((d&&d[1])||[])};
+    sc.onerror=()=>{cleanup();resolve([])};
+    sc.src="https://suggestqueries.google.com/complete/search?client=chrome&hl=en&callback="+cb+"&q="+encodeURIComponent(q);
+    document.head.appendChild(sc);
+  });
+  const r=await viaJsonp();if(r.length)return r;
+  try{const resp=await fetchTimeout("https://api.allorigins.win/raw?url="+encodeURIComponent("https://suggestqueries.google.com/complete/search?client=firefox&hl=en&q="+encodeURIComponent(q)),10000);
+    if(resp.ok){const d=await resp.json();return d[1]||[]}}catch(e){}
   return[];
 }
 async function bingCompetitors(q,compMap,site){
   const url="https://www.bing.com/search?q="+encodeURIComponent(q)+"&count=10";
   try{
+    let html="";
+    try{const jr=await fetchTimeout("https://r.jina.ai/"+url,20000);if(jr.ok)html=await jr.text()}catch(e){}
+    if(html){
+      const md=/\[([^\]]+)\]\((https?:[^)\s]+)\)/g;let mm,n2=0;
+      while((mm=md.exec(html))&&n2<10){try{const host=new URL(mm[2]).hostname.replace(/^www\./,"");
+        if(/bing\.com|microsoft\.com|msn\.com|jina\.ai/.test(host))continue;
+        if(site&&host===site)continue;
+        const c=compMap.get(host)||{host,count:0,best:99,titles:[]};c.count++;c.best=Math.min(c.best,n2+1);if(mm[1]&&c.titles.length<3)c.titles.push(mm[1]);compMap.set(host,c);n2++;
+      }catch(e){}}
+      if(n2)return n2;
+    }
     const r=await fetchTimeout("https://api.allorigins.win/raw?url="+encodeURIComponent(url),20000);
-    if(!r.ok)return 0;const html=await r.text();let n=0;
+    if(!r.ok)return 0;html=await r.text();let n=0;
     const re=/<h2[^>]*>\s*<a[^>]+href="(https?:[^"]+)"[^>]*>(.*?)<\/a>/gi;let m;
     while((m=re.exec(html))&&n<10){
       try{const host=new URL(m[1].replace(/&amp;/g,"&")).hostname.replace(/^www\./,"");

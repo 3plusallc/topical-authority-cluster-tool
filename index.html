@@ -199,7 +199,9 @@ async function autocomplete(q){
   return[];
 }
 async function bingCompetitors(q,compMap,site){
-  const url="https://www.mojeek.com/search?q="+encodeURIComponent(q);
+  const engines=["https://search.brave.com/search?q=","https://www.ecosia.org/search?q=","https://search.yahoo.com/search?p=","https://www.mojeek.com/search?q="];
+  for(const eng of engines){
+    const url=eng+encodeURIComponent(q);
   try{
     let html="";
     try{const jr=await fetchTimeout("https://r.jina.ai/"+url,9000);if(jr.ok)html=await jr.text()}catch(e){}
@@ -224,7 +226,9 @@ async function bingCompetitors(q,compMap,site){
       }catch(e){}
     }
     return n;
-  }catch(e){return 0}
+  }catch(e){}
+  }
+  return 0;
 }
 async function generate(){
   const kw=$("kw").value.trim(),loc=$("loc").value.trim(),country=$("country").value,site=$("site").value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
@@ -331,9 +335,9 @@ async function generate(){
 }
 function render(plan,clusters,core,loc){
   $("out").classList.remove("hidden");
-  $("verdict").textContent="Tumhara main page \""+plan.pages[0].page+"\" hoga. Us ke neeche "+plan.pages.filter(p=>p.type==="service").length+" service, "+plan.pages.filter(p=>p.type==="industry").length+" industry, "+plan.pages.filter(p=>p.type==="area").length+" area aur "+plan.pages.filter(p=>p.type==="support").length+" supporting pages banein gay, total "+plan.pages.length+" pages. Pehle priority wale pehle 10 pages banao, phir baki. Har keyword sirf aik page ka main keyword hai, duplicate pages mat banana warna cannibalization hogi.";
+  $("verdict").textContent="Tumhara main page \""+plan.pages[0].page+"\" hoga. Us ke neeche "+plan.pages.filter(p=>p.type==="service").length+" service, "+plan.pages.filter(p=>p.type==="industry").length+" industry, "+(plan.areaPlans?plan.areaPlans.length:0)+" area clusters aur "+plan.pages.filter(p=>p.type==="support").length+" supporting pages banein gay, total "+plan.pages.length+" pages. Pehle priority wale pehle 10 pages banao, phir baki. Har keyword sirf aik page ka main keyword hai, duplicate pages mat banana warna cannibalization hogi.";
   $("stats").innerHTML=[[plan.fetchedKw||0,"live suggestions fetched"],[plan.keywords,"total keywords"],[plan.clusters,"clusters"],[plan.pages.length,"pages plan me"],[plan.competitors.length,"competitors"]].map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join("");
-  $("comps").innerHTML=plan.competitors.length?'<table><thead><tr><th>Competitor</th><th>SERP appearances</th><th>Best position</th><th>Ranking titles</th></tr></thead><tbody>'+plan.competitors.map(c=>"<tr><td><b>"+esc(c.host)+"</b></td><td>"+c.count+"</td><td>#"+c.best+"</td><td class='small'>"+c.titles.map(esc).join("<br>")+"</td></tr>").join("")+"</tbody></table>":"Competitor data fetch ho raha hai...";
+  $("comps").innerHTML=plan.competitors.length?'<table><thead><tr><th>Competitor</th><th>SERP appearances</th><th>Best position</th><th>Ranking titles</th></tr></thead><tbody>'+plan.competitors.map(c=>"<tr><td><b>"+esc(c.host)+"</b></td><td>"+c.count+"</td><td>#"+c.best+"</td><td class='small'>"+c.titles.map(esc).join("<br>")+"</td></tr>").join("")+"</tbody></table>":"Is dafa competitor data fetch nahi hua, search engines ne block kiya. Dobara run karo, plan keywords par ban gaya hai.";
   const groups={pillar:[],service:[],commercial:[],industry:[],area:[],support:[]};
   plan.pages.forEach(p=>groups[p.type].push(p));
   let tree="PILLAR\n└─ "+plan.pages[0].page+"  (/"+slug(plan.keyword)+"/)\n";

@@ -56,6 +56,7 @@ a{color:#7db3ff;word-break:break-all}
 <div><label>Areas / nearby towns (comma separated, optional)</label><textarea id="areas" placeholder="Aurora, Lakewood, Arvada, Boulder, Littleton"></textarea></div>
 <div><label>Industries / niches (comma separated, optional)</label><textarea id="inds" placeholder="dentists, lawyers, plumbers, restaurants, real estate"></textarea></div>
 </div>
+<div style="margin-top:12px"><label>Google Ads Keyword Planner data (optional): Planner se CSV export kar ke yahan paste karo, volume aur competition real ho jaye ga</label><textarea id="planner" placeholder="Keyword, Avg. monthly searches, Competition&#10;local seo services in denver, 1000, Medium"></textarea></div>
 <div class="row">
 <button id="run">Fetch Live Data + Generate Plan</button>
 <span id="status" class="note"></span></div><div id="log" class="tree hidden" style="margin-top:12px;max-height:220px;overflow:auto"></div><div class="row" style="display:none">
@@ -71,7 +72,7 @@ a{color:#7db3ff;word-break:break-all}
 <p class="note">Google Sheet ke liye: CSV download kar ke Sheet me File, Import se lagao, ya "Copy for Google Sheet" dabao aur Sheet ke pehle cell me paste kar do, sara plan columns me khud bant jaye ga.</p></div>
 <div class="card"><h2>Area-wise Topical Clusters (har area ka apna plan)</h2><p class="note">Har area ke liye alag cluster: area pillar page, us ke service/commercial/industry/supporting pages. Area page pehle banao jab pillar aur service pages tayyar hon, warna thin pages ban jayen gay.</p><div id="areaPlans"></div></div>
 <div class="card"><h2>Clusters</h2><div id="clusters"></div></div>
-<div class="card"><h2>Page Plan (priority order)</h2><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Page / main keyword</th><th>Type</th><th>Supporting keywords</th><th>Intent</th><th>Est. difficulty</th><th>Est. volume band</th><th>Priority</th><th>Internal link from</th></tr></thead><tbody id="pages"></tbody></table></div></div>
+<div class="card"><h2>Page Plan (priority order)</h2><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Page / main keyword</th><th>Type</th><th>Supporting keywords</th><th>Intent</th><th>Competition</th><th>Volume</th><th>Priority</th><th>Internal link from</th></tr></thead><tbody id="pages"></tbody></table></div></div>
 <div class="card"><h2>Internal Linking Rules</h2><p class="note" id="links"></p></div>
 </div>
 </div>
@@ -302,6 +303,13 @@ async function generate(){
       pages.push({page:title(head.kw),kw:head.kw,type,support:sorted.slice(1,7).map(i=>i.kw),intent:intent(head.kw),priority:score,from:"Pillar page",why});
     });
     pages.sort((a,b)=>b.priority-a.priority);
+    const plannerMap=new Map();
+    $("planner").value.split(/\n/).forEach(line=>{
+      const parts=line.split(/[,\t]/).map(x=>x.trim().replace(/^"|"$/g,""));
+      if(parts.length>=2&&!/keyword/i.test(parts[0]))plannerMap.set(parts[0].toLowerCase(),{volume:parts[1]||"",competition:parts[2]||""});
+    });
+    if(plannerMap.size)logLine("Google Ads Keyword Planner data mila: "+plannerMap.size+" keywords ka volume/competition plan me lag gaya.");
+    pages.forEach(pg=>{const m=plannerMap.get(pg.kw);if(m){pg.volume=m.volume;pg.competition=m.competition}});
     const areaPlans=areas.slice(0,20).map(a=>({area:a,pages:[
       {page:title(core+" in "+a),type:"area pillar",kw:core+" in "+a.toLowerCase()},
       {page:title("Best "+core+" in "+a),type:"commercial",kw:"best "+core+" in "+a.toLowerCase()},
@@ -339,7 +347,7 @@ function render(plan,clusters,core,loc){
     const sorted=[...c].sort((a,b)=>b.serp-a.serp);
     return '<div class="cluster"><h3>Cluster '+(i+1)+': '+esc(title(sorted[0].kw))+'</h3><div class="kw">'+sorted.slice(0,14).map(x=>esc(x.kw)).join(" · ")+'</div><div class="small" style="margin-top:6px">'+c.length+' keywords · sources: '+esc([...new Set(c.map(x=>x.src))].join(", "))+'</div></div>';
   }).join("");
-  $("pages").innerHTML=plan.pages.map((p,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+esc(p.page)+"</b><br><span class='small'>/"+slug(p.kw)+"/</span><br><span class='small'>"+esc(p.why||"")+"</span></td><td><span class='badge b-"+p.type+"'>"+p.type+"</span></td><td class='kw'>"+p.support.map(esc).join("<br>")+"</td><td>"+p.intent+"</td><td>"+(p.priority>=85?"High":p.priority>=65?"Medium":"Low")+"</td><td>"+(p.priority>=85?"High":p.priority>=65?"Medium":"Low")+"</td><td><b>"+p.priority+"</b></td><td>"+esc(p.from)+"</td></tr>").join("");
+  $("pages").innerHTML=plan.pages.map((p,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+esc(p.page)+"</b><br><span class='small'>/"+slug(p.kw)+"/</span><br><span class='small'>"+esc(p.why||"")+"</span></td><td><span class='badge b-"+p.type+"'>"+p.type+"</span></td><td class='kw'>"+p.support.map(esc).join("<br>")+"</td><td>"+p.intent+"</td><td>"+(p.competition||(p.priority>=85?"High":p.priority>=65?"Medium":"Low"))+"</td><td>"+(p.volume||(p.priority>=85?"High":p.priority>=65?"Medium":"Low"))+"</td><td><b>"+p.priority+"</b></td><td>"+esc(p.from)+"</td></tr>").join("");
   $("links").textContent="Pillar page se har service, industry aur area page ko link do. Har cluster page wapas pillar ko exact main keyword anchor se link kare. Industry pages apni related service page ko, area pages pillar aur qareebi area pages ko link karen. Supporting blog posts usi cluster ke money page ko link karen jis sawal ka jawab wo dete hain. Aik keyword sirf aik page ka main keyword rakho taake cannibalization na ho.";
   $("out").scrollIntoView({behavior:"smooth"});
 }

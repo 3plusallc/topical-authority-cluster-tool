@@ -68,7 +68,8 @@ a{color:#7db3ff;word-break:break-all}
 <div class="card"><div class="stats" id="stats"></div></div>
 <div class="card"><h2>Competitors (SERP se)</h2><div id="comps" class="note">Demo mode me competitor data nahi aata, key laga kar run karo.</div></div>
 <div class="card"><h2>Topical Map (cluster shape)</h2><div class="tree" id="tree"></div>
-<div class="row"><button class="sec" id="copyTree">Copy map</button><button class="sec" id="csv">Download CSV plan</button><button class="sec" id="json">Download JSON</button></div></div>
+<div class="row"><button class="sec" id="copyTree">Copy map</button><button class="sec" id="csv">Download CSV (Google Sheet import)</button><button class="sec" id="sheetCopy">Copy for Google Sheet (paste)</button><button class="sec" id="sheetOpen">Copy + Open new Google Sheet</button><button class="sec" id="json">Download JSON</button></div>
+<p class="note">Google Sheet ke liye: CSV download kar ke Sheet me File, Import se lagao, ya "Copy for Google Sheet" dabao aur Sheet ke pehle cell me paste kar do, sara plan columns me khud bant jaye ga.</p></div>
 <div class="card"><h2>Clusters</h2><div id="clusters"></div></div>
 <div class="card"><h2>Page Plan (priority order)</h2><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Page / main keyword</th><th>Type</th><th>Supporting keywords</th><th>Intent</th><th>Priority</th><th>Internal link from</th></tr></thead><tbody id="pages"></tbody></table></div></div>
 <div class="card"><h2>Internal Linking Rules</h2><p class="note" id="links"></p></div>
@@ -213,7 +214,11 @@ function download(name,content,type){const a=document.createElement("a");a.href=
 $("run").onclick=()=>generate(true);
 $("demo").onclick=()=>generate(false);
 $("copyTree").onclick=()=>{navigator.clipboard.writeText($("tree").textContent);$("status").textContent="Map copy ho gaya."};
-$("csv").onclick=()=>{if(!lastPlan)return;const rows=[["Page","Main keyword","Type","Supporting keywords","Intent","Priority","Internal link from"]];lastPlan.pages.forEach(p=>rows.push([p.page,p.kw,p.type,p.support.join(" | "),p.intent,p.priority,p.from]));download("topical-plan.csv",rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};
+function planRows(){const rows=[["#","Page","URL slug","Main keyword","Type","Supporting keywords","Intent","Priority","Internal link from","Status"]];lastPlan.pages.forEach((p,i)=>rows.push([i+1,p.page,"/"+slug(p.kw)+"/",p.kw,p.type,p.support.join(" | "),p.intent,p.priority,p.from,"To do"]));return rows}
+$("csv").onclick=()=>{if(!lastPlan)return;download("topical-plan.csv",planRows().map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};
+function copySheet(){if(!lastPlan)return false;navigator.clipboard.writeText(planRows().map(r=>r.map(c=>String(c).replace(/\t/g," ")).join("\t")).join("\n"));return true}
+$("sheetCopy").onclick=()=>{if(copySheet())$("status").textContent="Plan copy ho gaya, Google Sheet ke pehle cell me paste kar do."};
+$("sheetOpen").onclick=()=>{if(copySheet()){window.open("https://sheets.new","_blank");$("status").textContent="Nayi Google Sheet khul gayi, pehle cell me paste kar do."}};
 $("json").onclick=()=>{if(lastPlan)download("topical-plan.json",JSON.stringify(lastPlan,null,2),"application/json")};
 </script>
 </body>

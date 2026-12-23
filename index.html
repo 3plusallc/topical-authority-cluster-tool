@@ -198,20 +198,20 @@ async function autocomplete(q){
   return[];
 }
 async function bingCompetitors(q,compMap,site){
-  const url="https://www.bing.com/search?q="+encodeURIComponent(q)+"&count=10";
+  const url="https://www.mojeek.com/search?q="+encodeURIComponent(q);
   try{
     let html="";
-    try{const jr=await fetchTimeout("https://r.jina.ai/"+url,20000);if(jr.ok)html=await jr.text()}catch(e){}
+    try{const jr=await fetchTimeout("https://r.jina.ai/"+url,9000);if(jr.ok)html=await jr.text()}catch(e){}
     if(html){
       const md=/\[([^\]]+)\]\((https?:[^)\s]+)\)/g;let mm,n2=0;
       while((mm=md.exec(html))&&n2<10){try{const host=new URL(mm[2]).hostname.replace(/^www\./,"");
-        if(/bing\.com|microsoft\.com|msn\.com|jina\.ai/.test(host))continue;
+        if(/bing\.com|microsoft\.com|msn\.com|jina\.ai|mojeek\.com|duckduckgo\.com/.test(host))continue;
         if(site&&host===site)continue;
         const c=compMap.get(host)||{host,count:0,best:99,titles:[]};c.count++;c.best=Math.min(c.best,n2+1);if(mm[1]&&c.titles.length<3)c.titles.push(mm[1]);compMap.set(host,c);n2++;
       }catch(e){}}
       if(n2)return n2;
     }
-    const r=await fetchTimeout("https://api.allorigins.win/raw?url="+encodeURIComponent(url),20000);
+    const r=await fetchTimeout("https://api.allorigins.win/raw?url="+encodeURIComponent(url),9000);
     if(!r.ok)return 0;html=await r.text();let n=0;
     const re=/<h2[^>]*>\s*<a[^>]+href="(https?:[^"]+)"[^>]*>(.*?)<\/a>/gi;let m;
     while((m=re.exec(html))&&n<10){
@@ -339,7 +339,7 @@ function render(plan,clusters,core,loc){
     const sorted=[...c].sort((a,b)=>b.serp-a.serp);
     return '<div class="cluster"><h3>Cluster '+(i+1)+': '+esc(title(sorted[0].kw))+'</h3><div class="kw">'+sorted.slice(0,14).map(x=>esc(x.kw)).join(" · ")+'</div><div class="small" style="margin-top:6px">'+c.length+' keywords · sources: '+esc([...new Set(c.map(x=>x.src))].join(", "))+'</div></div>';
   }).join("");
-  $("pages").innerHTML=plan.pages.map((p,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+esc(p.page)+"</b><br><span class='small'>/"+slug(p.kw)+"/</span></td><td><span class='badge b-"+p.type+"'>"+p.type+"</span></td><td class='kw'>"+p.support.map(esc).join("<br>")+"</td><td>"+p.intent+"</td><td><b>"+p.priority+"</b></td><td>"+esc(p.from)+"</td></tr>").join("");
+  $("pages").innerHTML=plan.pages.map((p,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+esc(p.page)+"</b><br><span class='small'>/"+slug(p.kw)+"/</span><br><span class='small'>"+esc(p.why||"")+"</span></td><td><span class='badge b-"+p.type+"'>"+p.type+"</span></td><td class='kw'>"+p.support.map(esc).join("<br>")+"</td><td>"+p.intent+"</td><td>"+(p.priority>=85?"High":p.priority>=65?"Medium":"Low")+"</td><td>"+(p.priority>=85?"High":p.priority>=65?"Medium":"Low")+"</td><td><b>"+p.priority+"</b></td><td>"+esc(p.from)+"</td></tr>").join("");
   $("links").textContent="Pillar page se har service, industry aur area page ko link do. Har cluster page wapas pillar ko exact main keyword anchor se link kare. Industry pages apni related service page ko, area pages pillar aur qareebi area pages ko link karen. Supporting blog posts usi cluster ke money page ko link karen jis sawal ka jawab wo dete hain. Aik keyword sirf aik page ka main keyword rakho taake cannibalization na ho.";
   $("out").scrollIntoView({behavior:"smooth"});
 }

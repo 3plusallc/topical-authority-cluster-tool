@@ -35,7 +35,7 @@ KNOWN_AREAS = {
  "islamabad": ["F-6","F-7","F-8","F-10","F-11","G-6","G-7","G-9","G-10","G-11","G-13","I-8","I-9","I-10","E-11","D-12","Bani Gala","Bahria Town","DHA Islamabad","PWD"],
 }
 DEFAULT_INDS = ["dentists","lawyers","plumbers","electricians","restaurants","real estate agents","roofers","hvac companies","cleaning companies","gyms","salons","auto repair shops","chiropractors","accountants","home builders"]
-ENGINE_HOSTS = ("brave.com","ecosia.org","yahoo.com","mojeek.com","bing.com","microsoft.com","msn.com","duckduckgo.com","google.","youtube.com","facebook.com","instagram.com","linkedin.com","wikipedia.org","yelp.com","trustpilot.com","reddit.com","hackerone.com","buttondown.email","medium.com","quora.com","pinterest.com")
+ENGINE_HOSTS = ("brave.com","ecosia.org","yahoo.com","mojeek.com","bing.com","microsoft.com","msn.com","duckduckgo.com","google.","youtube.com","facebook.com","instagram.com","linkedin.com","wikipedia.org","yelp.com","trustpilot.com","reddit.com","hackerone.com","buttondown.email","medium.com","quora.com","pinterest.com","angi.com","yellowpages.com","bbb.org","thumbtack.com","homeadvisor.com","checkatrade.com","mybuilder.com","bark.com","houzz.com","tripadvisor.com","amazon.","ebay.","walmart.com","bestbuy.com","merriam-webster.com","dictionary.com","indeed.com","glassdoor.com","crunchbase.com","yelp.","foursquare.com","mapquest.com","superpages.com","manta.com","chamberofcommerce.com","dictionary.","cambridge.org","rottentomatoes.com","clutch.co","g2.com","goodfirms.co","expertise.com","newsbreak.com","fox5","cnn.com","bbc.","forbes.com","wikipedia.","wikihow.com")
 
 def fetch(url, timeout=10):
     try:
@@ -72,6 +72,8 @@ def serp(q):
         if host not in [o["host"] for o in out]:
             out.append({"host": host, "url": href, "title": (t or host)[:120]})
     engines = [
+        "https://www.bing.com/search?q=" + quote_plus(q) + "&count=20",
+        "https://lite.duckduckgo.com/lite/?q=" + quote_plus(q),
         "https://search.brave.com/search?q=" + quote_plus(q),
         "https://html.duckduckgo.com/html/?q=" + quote_plus(q),
         "https://www.mojeek.com/search?q=" + quote_plus(q),
@@ -88,6 +90,11 @@ def serp(q):
             if "uddg=" in href:
                 m = re.search(r"uddg=([^&]+)", href)
                 if m: href = unquote(m.group(1))
+            if "bing.com/ck/a" in href:
+                m = re.search(r"[?&]u=a1([^&]+)", href)
+                if m:
+                    try: href = base64.urlsafe_b64decode(m.group(1) + "==").decode("utf-8", "ignore")
+                    except Exception: continue
             t = unescape(re.sub(r"<[^>]+>", "", title)).strip()
             if len(t) < 8 or t.lower() in ("website", "settings"):
                 continue

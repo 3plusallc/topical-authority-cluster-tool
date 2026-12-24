@@ -1,4 +1,4 @@
-import json, re, math, time
+import json, re, math, time, base64
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler
 from urllib.request import Request, urlopen
@@ -15,6 +15,24 @@ KNOWN_AREAS = {
  "sydney": ["Parramatta","North Sydney","Chatswood","Bondi","Manly","Newtown","Surry Hills","Hornsby","Ryde","Blacktown","Liverpool","Cronulla","Randwick","Mosman","Balmain","Leichhardt","Marrickville","Ashfield","Burwood","Strathfield"],
  "auckland": ["Manukau","North Shore","Waitakere","Henderson","Takapuna","Newmarket","Ponsonby","Mount Eden","Grey Lynn","Remuera","Epsom","Onehunga","Otahuhu","Papakura","Albany","Botany","Howick","Pakuranga","Mission Bay","Devonport"],
  "dubai": ["Deira","Bur Dubai","Jumeirah","Al Barsha","Dubai Marina","JLT","Business Bay","Downtown Dubai","Al Qusais","Karama","Satwa","Mirdif","JVC","Arabian Ranches","Palm Jumeirah","Al Nahda","International City","Discovery Gardens","Motor City","Sports City"],
+ "austin": ["Round Rock","Cedar Park","Pflugerville","Georgetown","Leander","San Marcos","Kyle","Buda","Lakeway","West Lake Hills","Dripping Springs","Hutto","Taylor","Manor","Del Valle","Liberty Hill","Sunset Valley","Rollingwood","Bee Cave","Lago Vista"],
+ "spokane": ["Spokane Valley","Liberty Lake","Cheney","Airway Heights","Medical Lake","Millwood","Mead","Colbert","Nine Mile Falls","Deer Park","Post Falls","Coeur d'Alene","Hayden","Rathdrum","Greenacres","Veradale","Otis Orchards","Fairchild","Latah","Spangle"],
+ "houston": ["Katy","Sugar Land","The Woodlands","Pearland","Pasadena","Conroe","Spring","Cypress","Humble","League City","Missouri City","Stafford","Bellaire","Memorial","River Oaks","Montrose","Heights","Clear Lake","Kingwood","Tomball"],
+ "dallas": ["Plano","Irving","Garland","Frisco","McKinney","Arlington","Richardson","Allen","Carrollton","Denton","Mesquite","Grand Prairie","Lewisville","Flower Mound","Addison","Highland Park","University Park","Coppell","Rockwall","Wylie"],
+ "phoenix": ["Scottsdale","Tempe","Mesa","Chandler","Gilbert","Glendale","Peoria","Surprise","Goodyear","Avondale","Buckeye","Queen Creek","Paradise Valley","Fountain Hills","Cave Creek","Anthem","Litchfield Park","Tolleson","El Mirage","Sun City"],
+ "chicago": ["Evanston","Oak Park","Skokie","Naperville","Aurora","Joliet","Schaumburg","Cicero","Arlington Heights","Bolingbrook","Palatine","Skokie","Des Plaines","Orland Park","Tinley Park","Oak Lawn","Berwyn","Mount Prospect","Wheaton","Downers Grove"],
+ "miami": ["Hialeah","Coral Gables","Miami Beach","Doral","Kendall","Homestead","Aventura","North Miami","Miami Gardens","Sweetwater","Cutler Bay","Palmetto Bay","Pinecrest","Key Biscayne","South Miami","West Miami","Miami Lakes","Opa-locka","Florida City","Sunny Isles Beach"],
+ "seattle": ["Bellevue","Redmond","Kirkland","Renton","Kent","Federal Way","Auburn","Everett","Tacoma","Shoreline","Bothell","Issaquah","Sammamish","Burien","SeaTac","Tukwila","Mercer Island","Lakewood","Lynnwood","Edmonds"],
+ "toronto": ["Mississauga","Brampton","Markham","Vaughan","Richmond Hill","Oakville","Burlington","Milton","Pickering","Ajax","Whitby","Oshawa","Scarborough","North York","Etobicoke","East York","York","Don Mills","Leaside","The Beaches"],
+ "vancouver": ["Burnaby","Richmond","Surrey","Coquitlam","Langley","Delta","North Vancouver","West Vancouver","New Westminster","Port Coquitlam","Port Moody","Maple Ridge","White Rock","Tsawwassen","Kitsilano","Mount Pleasant","Commercial Drive","Yaletown","Gastown","Kerrisdale"],
+ "birmingham": ["Solihull","Sutton Coldfield","Wolverhampton","Dudley","Walsall","West Bromwich","Coventry","Redditch","Bromsgrove","Halesowen","Stourbridge","Kings Heath","Moseley","Edgbaston","Harborne","Erdington","Acocks Green","Yardley","Handsworth","Bournville"],
+ "leeds": ["Bradford","Wakefield","Huddersfield","Halifax","Harrogate","York","Dewsbury","Batley","Pudsey","Horsforth","Wetherby","Otley","Ilkley","Morley","Rothwell","Garforth","Chapel Allerton","Headingley","Roundhay","Beeston"],
+ "glasgow": ["Paisley","East Kilbride","Hamilton","Motherwell","Clydebank","Bearsden","Milngavie","Newton Mearns","Giffnock","Clarkston","Bishopbriggs","Kirkintilloch","Cumbernauld","Coatbridge","Airdrie","Rutherglen","Cambuslang","Shawlands","Partick","Hyndland"],
+ "brisbane": ["Ipswich","Logan","Redland","Moreton Bay","Caboolture","Redcliffe","Springfield","Southport","Fortitude Valley","New Farm","Paddington","Toowong","Indooroopilly","Chermside","Carindale","Sunnybank","Mount Gravatt","Wynnum","Sandgate","Ashgrove"],
+ "perth": ["Fremantle","Joondalup","Mandurah","Rockingham","Midland","Armadale","Cannington","Scarborough","Subiaco","Victoria Park","Morley","Balcatta","Osborne Park","Innaloo","Cockburn","Kwinana","Belmont","Bayswater","Wanneroo","Stirling"],
+ "lahore": ["DHA","Gulberg","Johar Town","Model Town","Cantt","Bahria Town","Wapda Town","Valencia Town","Askari","Faisal Town","Allama Iqbal Town","Sabzazar","Samanabad","Ichhra","Shadbagh","Baghbanpura","Mughalpura","Garhi Shahu","Lakshmi Chowk","Anarkali"],
+ "karachi": ["Clifton","DHA","Gulshan-e-Iqbal","North Nazimabad","PECHS","Bahadurabad","Federal B Area","Malir","Korangi","Landhi","Saddar","Lyari","Orangi Town","Baldia Town","Gulistan-e-Johar","Scheme 33","Bahria Town Karachi","Buffer Zone","Nazimabad","Shah Faisal Colony"],
+ "islamabad": ["F-6","F-7","F-8","F-10","F-11","G-6","G-7","G-9","G-10","G-11","G-13","I-8","I-9","I-10","E-11","D-12","Bani Gala","Bahria Town","DHA Islamabad","PWD"],
 }
 DEFAULT_INDS = ["dentists","lawyers","plumbers","electricians","restaurants","real estate agents","roofers","hvac companies","cleaning companies","gyms","salons","auto repair shops","chiropractors","accountants","home builders"]
 ENGINE_HOSTS = ("brave.com","ecosia.org","yahoo.com","mojeek.com","bing.com","microsoft.com","msn.com","duckduckgo.com","google.","youtube.com","facebook.com","instagram.com","linkedin.com","wikipedia.org","yelp.com","trustpilot.com","reddit.com","hackerone.com","buttondown.email","medium.com","quora.com","pinterest.com")
@@ -44,14 +62,23 @@ def tokens(s):
     return [w for w in re.sub(r"[^a-z0-9 ]", " ", s.lower()).split() if len(w) > 2 and w not in STOP]
 
 def serp(q):
+    out = []
+    def push(href, title):
+        host = urlparse(href).netloc.lower().replace("www.", "")
+        t = unescape(re.sub(r"<[^>]+>", " ", title or "")).strip()
+        t = re.sub(r"\s+", " ", t)
+        if not host or any(h in host for h in ENGINE_HOSTS):
+            return
+        if host not in [o["host"] for o in out]:
+            out.append({"host": host, "url": href, "title": (t or host)[:120]})
     engines = [
         "https://search.brave.com/search?q=" + quote_plus(q),
-        "https://www.bing.com/search?q=" + quote_plus(q) + "&count=10",
         "https://html.duckduckgo.com/html/?q=" + quote_plus(q),
         "https://www.mojeek.com/search?q=" + quote_plus(q),
     ]
-    out = []
     for url in engines:
+        if len(out) >= 10:
+            break
         html = fetch(url, 10)
         if not html:
             continue
@@ -61,18 +88,12 @@ def serp(q):
             if "uddg=" in href:
                 m = re.search(r"uddg=([^&]+)", href)
                 if m: href = unquote(m.group(1))
-            host = urlparse(href).netloc.lower().replace("www.", "")
-            if not host or any(h in host for h in ENGINE_HOSTS):
-                continue
             t = unescape(re.sub(r"<[^>]+>", "", title)).strip()
             if len(t) < 8 or t.lower() in ("website", "settings"):
                 continue
-            if host not in [o["host"] for o in out]:
-                out.append({"host": host, "url": href, "title": t[:120]})
+            push(href, t)
             if len(out) >= 10:
                 break
-        if len(out) >= 5:
-            break
     return out
 
 def page_meta(host):
@@ -117,13 +138,54 @@ def page_type(kw, loc, areas, inds):
     if re.search(r"cost|pricing|packages|reviews|best|top rated|company|agency|near me", k): return "commercial"
     return "service"
 
+def discover_areas(loc, core):
+    # Any city, any niche: ask Google Autocomplete "{core} in a", "{core} in b"...
+    # and read the place names people actually search with this service.
+    seeds = [core + " in " + c for c in "abcdefghijklmnopqrstuvwxyz"]
+    seeds += [core + " near " + loc, "best " + core + " in " + loc + " "]
+    found = []
+    bad = {"me","near","tx","texas","uk","usa","us","ca","ny","fl","area","areas","city","town","county","state","cost","price","reviews","company","services","service","best","cheap","affordable","emergency","open","now","today"}
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for sugg in ex.map(autocomplete, seeds):
+            for s in sugg:
+                m = re.search(r"\bin\s+([a-z][a-z ]{2,30})$", s.lower().strip())
+                if not m: continue
+                name = m.group(1).strip()
+                words = name.split()
+                if words and words[-1] in bad: words = words[:-1]
+                if not (1 <= len(words) <= 3): continue
+                if any(w in bad or w in core.split() for w in words): continue
+                title = " ".join(words).title()
+                if title.lower() != loc.lower() and title not in found:
+                    found.append(title)
+    # Keep only places actually near the target city (geocode distance check).
+    def geo(name):
+        try:
+            d = json.loads(fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + quote_plus(name), 8) or "[]")
+            return (float(d[0]["lat"]), float(d[0]["lon"])) if d else None
+        except Exception:
+            return None
+    base = geo(loc)
+    if not base:
+        return []
+    near = []
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        for name, g in zip(found[:40], ex.map(geo, found[:40])):
+            if g and ((g[0]-base[0])**2 + (g[1]-base[1])**2) ** 0.5 < 0.7:
+                near.append(name)
+            if len(near) >= 20: break
+    return near
+
 def analyze(data):
     t0 = time.time()
     kw = (data.get("keyword") or "").strip(); loc = (data.get("location") or "").strip()
     site = re.sub(r"^https?://", "", (data.get("site") or "").strip()).split("/")[0].replace("www.", "")
-    areas = [a.strip() for a in (data.get("areas") or "").split(",") if a.strip()] or KNOWN_AREAS.get(loc.lower(), [])
-    inds = [a.strip() for a in (data.get("industries") or "").split(",") if a.strip()] or DEFAULT_INDS
     core = core_service(kw, loc); L = (" in " + loc) if loc else ""
+    areas = [a.strip() for a in (data.get("areas") or "").split(",") if a.strip()] or KNOWN_AREAS.get(loc.lower(), [])
+    if loc and not areas:
+        areas = discover_areas(loc, core)
+    marketing = bool(re.search(r"seo|marketing|agency|advertis|web design|branding", core))
+    inds = [a.strip() for a in (data.get("industries") or "").split(",") if a.strip()] or (DEFAULT_INDS if marketing else [])
     items = {}; fetched = 0
     def add(k, src, score):
         k = re.sub(r"\s+", " ", k.lower()).strip()
@@ -147,11 +209,23 @@ def analyze(data):
                   core+" reviews", core+" for small", core+" expert"]
     expansions += [core+" for "+i for i in inds[:6]] + [core+" in "+a for a in areas[:6]]
     expansions += [core+" "+c for c in "abcdefgh"]
+    core_toks = set(tokens(core)) or set(tokens(kw))
+    junk_geo = {"india","chandigarh","pakistan","lahore","karachi","delhi","mumbai","bangalore","hyderabad","chennai","pune","ahmedabad","jaipur","kolkata","noida","gurgaon","philippines","bangladesh","nepal","sri","lanka"}
+    if loc:
+        junk_geo -= set(loc.lower().split())
     with ThreadPoolExecutor(max_workers=10) as ex:
         for sugg in ex.map(autocomplete, expansions):
             for s in sugg:
-                fetched += 1; add(s, "Google Autocomplete", 3)
-    queries = [kw, "best "+core+L, core+" near me"]
+                fetched += 1
+                st = set(tokens(s))
+                # Keep only suggestions about this service, and drop other
+                # countries/cities that autocomplete mixes in.
+                if core_toks and not (st & core_toks):
+                    continue
+                if st & junk_geo:
+                    continue
+                add(s, "Google Autocomplete", 3)
+    queries = [core+L, "best "+core+L, core+" company"+L, core+" agency"+L, core+" near me"]
     comp_map = {}
     with ThreadPoolExecutor(max_workers=3) as ex:
         for qi, results in enumerate(ex.map(serp, queries)):

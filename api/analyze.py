@@ -35,7 +35,7 @@ KNOWN_AREAS = {
  "islamabad": ["F-6","F-7","F-8","F-10","F-11","G-6","G-7","G-9","G-10","G-11","G-13","I-8","I-9","I-10","E-11","D-12","Bani Gala","Bahria Town","DHA Islamabad","PWD"],
 }
 DEFAULT_INDS = ["dentists","lawyers","plumbers","electricians","restaurants","real estate agents","roofers","hvac companies","cleaning companies","gyms","salons","auto repair shops","chiropractors","accountants","home builders"]
-ENGINE_HOSTS = ("brave.com","ecosia.org","yahoo.com","mojeek.com","bing.com","microsoft.com","msn.com","duckduckgo.com","google.","youtube.com","facebook.com","instagram.com","linkedin.com","wikipedia.org","yelp.com","trustpilot.com","reddit.com","hackerone.com","buttondown.email","medium.com","quora.com","pinterest.com","angi.com","yellowpages.com","bbb.org","thumbtack.com","homeadvisor.com","checkatrade.com","mybuilder.com","bark.com","houzz.com","tripadvisor.com","amazon.","ebay.","walmart.com","bestbuy.com","merriam-webster.com","dictionary.com","indeed.com","glassdoor.com","crunchbase.com","yelp.","foursquare.com","mapquest.com","superpages.com","manta.com","chamberofcommerce.com","dictionary.","cambridge.org","rottentomatoes.com","clutch.co","g2.com","goodfirms.co","expertise.com","newsbreak.com","fox5","cnn.com","bbc.","forbes.com","wikipedia.","wikihow.com")
+ENGINE_HOSTS = ("brave.com","ecosia.org","yahoo.com","mojeek.com","bing.com","microsoft.com","msn.com","duckduckgo.com","google.","youtube.com","facebook.com","instagram.com","linkedin.com","wikipedia.org","yelp.com","trustpilot.com","reddit.com","hackerone.com","buttondown.email","medium.com","quora.com","pinterest.com","angi.com","yellowpages.com","bbb.org","thumbtack.com","homeadvisor.com","checkatrade.com","mybuilder.com","bark.com","houzz.com","tripadvisor.com","amazon.","ebay.","walmart.com","bestbuy.com","merriam-webster.com","dictionary.com","indeed.com","glassdoor.com","crunchbase.com","yelp.","foursquare.com","mapquest.com","superpages.com","manta.com","chamberofcommerce.com","dictionary.","cambridge.org","rottentomatoes.com","clutch.co","g2.com","goodfirms.co","expertise.com","newsbreak.com","fox5","cnn.com","bbc.","forbes.com","wikipedia.","wikihow.com","homeguide.com","designrush.com","newsletter","sortlist.com","themanifest.com","upcity.com","seoreseller","semrush.com","ahrefs.com","moz.com","searchengineland.com","searchenginejournal.com")
 
 def fetch(url, timeout=10):
     try:
@@ -241,7 +241,15 @@ def analyze(data):
                 c = comp_map.setdefault(r["host"], {"host": r["host"], "url": r["url"], "count": 0, "best": 99, "titles": []})
                 c["count"] += 1; c["best"] = min(c["best"], pos + 1)
                 if r["title"] not in c["titles"]: c["titles"].append(r["title"])
-    comps = sorted(comp_map.values(), key=lambda c: (-c["count"], c["best"]))[:10]
+    comps_all = sorted(comp_map.values(), key=lambda c: (-c["count"], c["best"]))
+    if loc:
+        place_toks = [loc.lower()] + [a.lower() for a in areas[:20]]
+        def relevant(c):
+            blob = (c["host"] + " " + c["url"] + " " + " ".join(c["titles"])).lower()
+            return any(t in blob for t in place_toks)
+        comps = [c for c in comps_all if relevant(c)][:10] or comps_all[:5]
+    else:
+        comps = comps_all[:10]
     with ThreadPoolExecutor(max_workers=5) as ex:
         for c, meta in zip(comps[:5], ex.map(page_meta, [c["host"] for c in comps[:5]])):
             c.update(meta)
